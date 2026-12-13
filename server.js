@@ -96,6 +96,32 @@ function rebuildTickets(count) {
   return saveState();
 }
 
+function resizeTicketsPreservingBookings(newCount) {
+  const safeCount = Math.max(1, Math.min(5000, Number(newCount) || 100));
+  const maxExistingNum = Math.max(
+    safeCount,
+    ...Object.values(tickets)
+      .filter((t) => t && (t.status === 'booked' || t.status === 'pending'))
+      .map((t) => Number(t.number) || 0)
+  );
+
+  const updatedTickets = {};
+  for (let i = 1; i <= maxExistingNum; i++) {
+    const existing = tickets[i];
+    if (i <= safeCount) {
+      updatedTickets[i] = existing
+        ? { ...existing, number: i }
+        : { number: i, status: 'available', buyer: null, phone: null, transactionId: null, telegramUserId: null };
+    } else if (existing && (existing.status === 'booked' || existing.status === 'pending')) {
+      updatedTickets[i] = { ...existing, number: i };
+    }
+  }
+
+  tickets = updatedTickets;
+  raffleConfig.totalTickets = maxExistingNum;
+  return saveState();
+}
+
 function normalizeImages(cfg) {
   const list = Array.isArray(cfg && cfg.prizeImages) && cfg.prizeImages.length
     ? cfg.prizeImages.filter(Boolean)
@@ -704,6 +730,26 @@ function promptNameStep(ctx, draft) {
   );
 }
 
+bot.command('editpost', async (ctx) => {
+  if (!isAdmin(ctx)) return;
+  const userKey = String(ctx.from.id);
+  adminPostDrafts[userKey] = {
+    mode: 'edit',
+    step: 'edit_waiting_name',
+    images: normalizeImages(raffleConfig),
+    name: raffleConfig.prizeName,
+    totalTickets: raffleConfig.totalTickets,
+    ticketPrice: raffleConfig.ticketPrice
+  };
+
+  return ctx.reply(
+    `✏️ *የተለጠፈውን እቃ ማስተካከል (Edit Post)*\n\n` +
+    `1️⃣ አዲሱን የእቃ ስም ይጻፉ\n` +
+    `(ያለውን *"${raffleConfig.prizeName}"* ለመጠቀም \`-\` ይላኩ ወይም ለማቋረጥ /cancel ይበሉ)`,
+    { parse_mode: 'Markdown' }
+  );
+});
+
 bot.on('photo', async (ctx) => {
   if (!isAdmin(ctx)) return;
 
@@ -717,6 +763,7 @@ bot.on('photo', async (ctx) => {
 
     if (!draft) {
       draft = {
+        mode: 'create',
         step: 'collecting_photos',
         images: [],
         name: raffleConfig.prizeName,
@@ -768,7 +815,7 @@ bot.command('cancel', (ctx) => {
   const userKey = String(ctx.from.id);
   if (adminPostDrafts[userKey]) {
     delete adminPostDrafts[userKey];
-    return ctx.reply('🚫 የፖስት ማዘጋጀት ተቋርጧል።');
+    return ctx.reply('🚫 ሂደቱ ተቋርጧል።');
   }
 });
 
@@ -807,6 +854,58 @@ bot.on('text', async (ctx) => {
   const userKey = String(ctx.from.id);
   const draft = adminPostDrafts[userKey];
   if (!draft || draft.step === 'collecting_photos') return;
+
+  if (draft.mode === 'edit') {
+    if (draft.step === 'edit_waiting_name') {
+      if (text !== '-') {
+        draft.name = text;
+      }
+      draft.step = 'edit_waiting_tickets';
+      return ctx.reply(
+        `2️⃣ አጠቃላይ የቲኬት ብዛት ስንት ይሁን?\n(ለምሳሌ ከ 400 ወደ 250 ለመቀነስ ቁጥር ያስገቡ — ያለውን ${draft.totalTickets} ለመጠቀም "-" ይላኩ)`
+      );
+    }
+
+    if (draft.step === 'edit_waiting_tickets') {
+      if (text !== '-') {
+        const count = Number(text);
+        if (Number.isNaN(count) || count < 1 || count > 5000) {
+          return ctx.reply('⚠️ እባክዎ ትክክለኛ ቁጥር ያስገቡ (ከ 1 እስከ 5000)።');
+        }
+        draft.totalTickets = Math.floor(count);
+      }
+      draft.step = 'edit_waiting_price';
+      return ctx.reply(
+        `3️⃣ የአንድ ቲኬት ዋጋ (ብር) ስንት ይሁን?\n(ያለውን ${draft.ticketPrice} ብር ለመጠቀም "-" ይላኩ)`
+      );
+    }
+
+    if (draft.step === 'edit_waiting_price') {
+      if (text !== '-') {
+        const price = Number(text);
+        if (Number.isNaN(price) || price < 1) {
+          return ctx.reply('⚠️ እባክዎ ከ 0 በላይ የሆነ የብር መጠን ያስገቡ።');
+        }
+        draft.ticketPrice = price;
+      }
+
+      raffleConfig.prizeName = draft.name;
+      raffleConfig.ticketPrice = draft.ticketPrice;
+      raffleConfig.isPostActive = true;
+
+      await resizeTicketsPreservingBookings(draft.totalTickets);
+      delete adminPostDrafts[userKey];
+
+      return ctx.reply(
+        `✏️ የእቃው መረጃ በተሳካ ሁኔታ ተስተካክሏል!\n\n` +
+        `🛋️ እቃ: ${raffleConfig.prizeName}\n` +
+        `🎟️ አጠቃላይ ቲኬት: ${raffleConfig.totalTickets}\n` +
+        `💰 የአንድ ቲኬት ዋጋ: ${raffleConfig.ticketPrice} ብር\n` +
+        `ℹ️ የቆረጡ / በመጠባበቅ ላይ ያሉ ቲኬቶች ተጠብቀዋል።`
+      );
+    }
+    return;
+  }
 
   if (draft.step === 'waiting_name') {
     if (text !== '-') {
