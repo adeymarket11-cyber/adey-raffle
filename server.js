@@ -846,6 +846,63 @@ bot.command('resettickets', async (ctx) => {
   return ctx.reply(`🔄 ሁሉም ${raffleConfig.totalTickets} ቲኬቶች እንደገና ክፍት (available) ተደርገዋል።`);
 });
 
+bot.command('unbook', async (ctx) => {
+  if (!isAdmin(ctx)) return;
+
+  const rawText = (ctx.message.text || '').replace(/^\/unbook\s*/i, '').trim();
+  if (!rawText) {
+    return ctx.reply('⚠️ እባክዎ የሚመለሰውን ቁጥር ያስገቡ። ለምሳሌ: `/unbook 388` ወይም `/unbook 388, 389`', {
+      parse_mode: 'Markdown'
+    });
+  }
+
+  const targetNums = [...new Set(
+    rawText
+      .split(/[\s,]+/)
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0)
+  )];
+
+  if (!targetNums.length) {
+    return ctx.reply('⚠️ ትክክለኛ የቲኬት ቁጥር ያስገቡ።');
+  }
+
+  const updated = [];
+  const notFound = [];
+
+  await enqueueBooking(async () => {
+    for (const num of targetNums) {
+      if (!tickets[num]) {
+        notFound.push(num);
+        continue;
+      }
+      tickets[num] = {
+        number: num,
+        status: 'available',
+        buyer: null,
+        phone: null,
+        transactionId: null,
+        telegramUserId: null
+      };
+      updated.push(num);
+    }
+  });
+
+  if (updated.length) {
+    await saveState();
+  }
+
+  let replyText = '';
+  if (updated.length) {
+    replyText += `↩️ ቁጥር (${updated.join(', ')}) ከተያዘበት ተመልሶ ክፍት (available) ሆኗል።`;
+  }
+  if (notFound.length) {
+    replyText += `${replyText ? '\n' : ''}⚠️ በዝርዝሩ ያልተገኙ ቁጥሮች: ${notFound.join(', ')}`;
+  }
+
+  return ctx.reply(replyText);
+});
+
 bot.on('text', async (ctx) => {
   if (!isAdmin(ctx)) return;
   const text = (ctx.message.text || '').trim();
