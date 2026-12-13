@@ -474,7 +474,7 @@ async function sendStartMenu(ctx) {
     [Markup.button.webApp('🎟️ ዕጣ ቁረጥ (Raffle App)', MINI_APP_URL)],
     [
       Markup.button.callback('📌 እንዴት ይሰራል?', 'how_it_works'),
-      Markup.button.callback('📞 እርዳታ / አድራሻ', 'support_info')
+      Markup.button.url('📞 እርዳታ', 'https://t.me/adey_shop')
     ]
   ]);
 
@@ -503,15 +503,6 @@ bot.action('how_it_works', async (ctx) => {
     `1️⃣ ወደ *Raffle App* ገብተው ክፍት (Available) የሆኑ የእጣ ቁጥሮችን ይምረጡ።\n` +
     `2️⃣ ስምዎን፣ ስልክ ቁጥርዎን እና የከፈሉበትን *Transaction ID* ያስገቡ።\n` +
     `3️⃣ ክፍያው ሲረጋገጥ ዕጣዎ *Approve* ተደርጎ ወዲያውኑ ይመዘገባል።`,
-    { parse_mode: 'Markdown' }
-  );
-});
-
-bot.action('support_info', async (ctx) => {
-  await ctx.answerCbQuery().catch(() => {});
-  await ctx.reply(
-    `📞 *እርዳታ እና ማብራሪያ:*\n\n` +
-    `ለክፍያ ማረጋገጫ ወይም ለማንኛውም ጥያቄ ደረሰኝ/መረጃ ካለዎት @adey_shop ያነጋግሩ።`,
     { parse_mode: 'Markdown' }
   );
 });
