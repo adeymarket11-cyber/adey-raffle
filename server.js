@@ -851,7 +851,7 @@ bot.command('unbook', async (ctx) => {
 
   const rawText = (ctx.message.text || '').replace(/^\/unbook\s*/i, '').trim();
   if (!rawText) {
-    return ctx.reply('⚠️ እባክዎ የሚመለሰውን ቁጥር ያስገቡ። ለምሳሌ: `/unbook 388` ወይም `/unbook 388, 389`', {
+    return ctx.reply('⚠️ እባክዎ የሚመለሰውን ቁጥር ያስገቡ። ለምሳሌ: `/unbook 260` ወይም `/unbook 260, 261`', {
       parse_mode: 'Markdown'
     });
   }
@@ -869,6 +869,7 @@ bot.command('unbook', async (ctx) => {
 
   const updated = [];
   const notFound = [];
+  const notifyByUser = {};
 
   await enqueueBooking(async () => {
     for (const num of targetNums) {
@@ -876,6 +877,10 @@ bot.command('unbook', async (ctx) => {
         notFound.push(num);
         continue;
       }
+
+      const prevTicket = tickets[num];
+      const buyerTgId = prevTicket && prevTicket.telegramUserId ? String(prevTicket.telegramUserId) : null;
+
       tickets[num] = {
         number: num,
         status: 'available',
@@ -885,6 +890,11 @@ bot.command('unbook', async (ctx) => {
         telegramUserId: null
       };
       updated.push(num);
+
+      if (buyerTgId && /^\d+$/.test(buyerTgId)) {
+        if (!notifyByUser[buyerTgId]) notifyByUser[buyerTgId] = [];
+        notifyByUser[buyerTgId].push(num);
+      }
     }
   });
 
@@ -892,9 +902,18 @@ bot.command('unbook', async (ctx) => {
     await saveState();
   }
 
+  for (const [buyerTgId, removedNums] of Object.entries(notifyByUser)) {
+    bot.telegram
+      .sendMessage(
+        buyerTgId,
+        `⚠️ የመረጡት የእጣ ቁጥር (${removedNums.join(', ')}) ተሰርዟል።`
+      )
+      .catch(() => {});
+  }
+
   let replyText = '';
   if (updated.length) {
-    replyText += `↩️ ቁጥር (${updated.join(', ')}) ከተያዘበት ተመልሶ ክፍት (available) ሆኗል።`;
+    replyText += `↩️ ቁጥር (${updated.join(', ')}) ከተያዘበት ተመልሶ ክፍት (available) ሆኗል — ለቆረጠው ተጠቃሚም ማሳወቂያ ተልኳል።`;
   }
   if (notFound.length) {
     replyText += `${replyText ? '\n' : ''}⚠️ በዝርዝሩ ያልተገኙ ቁጥሮች: ${notFound.join(', ')}`;
