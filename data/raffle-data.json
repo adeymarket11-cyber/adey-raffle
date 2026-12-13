@@ -1,0 +1,816 @@
+{
+  "raffleConfig": {
+    "prizeName": "Tv stand",
+    "prizeImage": "/images/prize-1797157197460-1.jpg",
+    "prizeImages": [
+      "/images/prize-1797157197460-1.jpg"
+    ],
+    "totalTickets": 100,
+    "ticketPrice": 300,
+    "isPostActive": true
+  },
+  "tickets": {
+    "1": {
+      "number": 1,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "2": {
+      "number": 2,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "3": {
+      "number": 3,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "4": {
+      "number": 4,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "5": {
+      "number": 5,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "6": {
+      "number": 6,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "7": {
+      "number": 7,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "8": {
+      "number": 8,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "9": {
+      "number": 9,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "10": {
+      "number": 10,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "11": {
+      "number": 11,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "12": {
+      "number": 12,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "13": {
+      "number": 13,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "14": {
+      "number": 14,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "15": {
+      "number": 15,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "16": {
+      "number": 16,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "17": {
+      "number": 17,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "18": {
+      "number": 18,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "19": {
+      "number": 19,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "20": {
+      "number": 20,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "21": {
+      "number": 21,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "22": {
+      "number": 22,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "23": {
+      "number": 23,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "24": {
+      "number": 24,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "25": {
+      "number": 25,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "26": {
+      "number": 26,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "27": {
+      "number": 27,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "28": {
+      "number": 28,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "29": {
+      "number": 29,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "30": {
+      "number": 30,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "31": {
+      "number": 31,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "32": {
+      "number": 32,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "33": {
+      "number": 33,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "34": {
+      "number": 34,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "35": {
+      "number": 35,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "36": {
+      "number": 36,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "37": {
+      "number": 37,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "38": {
+      "number": 38,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "39": {
+      "number": 39,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "40": {
+      "number": 40,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "41": {
+      "number": 41,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "42": {
+      "number": 42,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "43": {
+      "number": 43,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "44": {
+      "number": 44,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "45": {
+      "number": 45,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "46": {
+      "number": 46,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "47": {
+      "number": 47,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "48": {
+      "number": 48,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "49": {
+      "number": 49,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "50": {
+      "number": 50,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "51": {
+      "number": 51,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "52": {
+      "number": 52,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "53": {
+      "number": 53,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "54": {
+      "number": 54,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "55": {
+      "number": 55,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "56": {
+      "number": 56,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "57": {
+      "number": 57,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "58": {
+      "number": 58,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "59": {
+      "number": 59,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "60": {
+      "number": 60,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "61": {
+      "number": 61,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "62": {
+      "number": 62,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "63": {
+      "number": 63,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "64": {
+      "number": 64,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "65": {
+      "number": 65,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "66": {
+      "number": 66,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "67": {
+      "number": 67,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "68": {
+      "number": 68,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "69": {
+      "number": 69,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "70": {
+      "number": 70,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "71": {
+      "number": 71,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "72": {
+      "number": 72,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "73": {
+      "number": 73,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "74": {
+      "number": 74,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "75": {
+      "number": 75,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "76": {
+      "number": 76,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "77": {
+      "number": 77,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "78": {
+      "number": 78,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "79": {
+      "number": 79,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "80": {
+      "number": 80,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "81": {
+      "number": 81,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "82": {
+      "number": 82,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "83": {
+      "number": 83,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "84": {
+      "number": 84,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "85": {
+      "number": 85,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "86": {
+      "number": 86,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "87": {
+      "number": 87,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "88": {
+      "number": 88,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "89": {
+      "number": 89,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "90": {
+      "number": 90,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "91": {
+      "number": 91,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "92": {
+      "number": 92,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "93": {
+      "number": 93,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "94": {
+      "number": 94,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "95": {
+      "number": 95,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "96": {
+      "number": 96,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "97": {
+      "number": 97,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "98": {
+      "number": 98,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "99": {
+      "number": 99,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    },
+    "100": {
+      "number": 100,
+      "status": "available",
+      "buyer": null,
+      "phone": null,
+      "transactionId": null,
+      "telegramUserId": null
+    }
+  },
+  "bookings": {},
+  "lastWinner": null
+}

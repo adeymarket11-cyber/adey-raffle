@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>አደይ የቤት እቃዎች እጣ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; min-height: 100vh; background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #0f766e 100%); color: #f8fafc; }
+    .container { max-width: 520px; margin: 0 auto; }
+
+    .lang-gate { background: #ffffff; color: #0f172a; border-radius: 18px; padding: 24px 18px; margin-top: 24px; text-align: center; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28); }
+    .lang-gate h1 { margin: 0 0 8px 0; font-size: 21px; color: #0f172a; }
+    .lang-gate p { margin: 0 0 20px 0; font-size: 14px; color: #475569; line-height: 1.5; }
+    .lang-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .lang-choice-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 12px; border-radius: 14px; border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; }
+    .lang-choice-btn:hover { border-color: #0f766e; background: #f0fdfa; transform: translateY(-2px); }
+    .flag-svg { width: 44px; height: 28px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); flex-shrink: 0; }
+
+    #mainApp { display: none; }
+    .top-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .mini-lang-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .mini-flag-svg { width: 20px; height: 13px; border-radius: 2px; }
+
+    .welcome-banner { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 16px; }
+    .welcome-banner h1 { margin: 0 0 6px 0; font-size: 22px; color: #fef08a; }
+    .welcome-banner p { margin: 0; font-size: 14px; color: #e2e8f0; }
+
+    .winner-banner {
+      display: none;
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      border: 2px solid #facc15;
+    }
+    .winner-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+    .winner-details { font-size: 14px; line-height: 1.45; color: #1e293b; }
+
+    .card { background: #ffffff; color: #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); }
+    .prize-box { cursor: pointer; }
+    .prize-img-wrap { position: relative; width: 100%; height: 210px; border-radius: 12px; overflow: hidden; background: #fef3c7; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .prize-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      color: #ffffff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .carousel-btn.prev { left: 8px; }
+    .carousel-btn.next { right: 8px; }
+    .carousel-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: none;
+      z-index: 2;
+    }
+    .price-pill { display: inline-block; margin-top: 8px; background: #fef08a; color: #0f172a; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 999px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
+    .stat-box { background: #f1f5f9; padding: 10px 6px; border-radius: 10px; }
+    .stat-num { font-size: 18px; font-weight: bold; color: #0f766e; }
+    .stat-label { font-size: 12px; color: #475569; margin-top: 2px; }
+
+    .soldout-card {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+      border: 2px solid #10b981;
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.16);
+      align-items: center;
+      gap: 12px;
+    }
+    .soldout-logo-svg {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+    .soldout-text-wrap {
+      text-align: left;
+      line-height: 1.35;
+    }
+    .soldout-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #065f46;
+    }
+    .soldout-sub {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .tap-hint { margin-top: 12px; background: #0f766e; color: #ffffff; text-align: center; padding: 10px; border-radius: 10px; font-weight: bold; font-size: 14px; }
+    .tap-hint.waiting { background: #b45309; }
+    .tap-hint.soldout { background: #334155; color: #fef08a; }
+    .wait-notice {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .step-section { display: none; }
+    .step-section.active { display: block; }
+    .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .step-header h2 { margin: 0; font-size: 18px; color: #0f172a; }
+    .back-btn { background: #e2e8f0; color: #0f172a; border: none; padding: 6px 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .legend { display: flex; justify-content: space-around; margin-bottom: 10px; font-size: 12px; background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
+
+    .picker-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-input { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; color: #0f172a; }
+    .random-pick-btn { background: #fef08a; color: #0f172a; border: 1px solid #eab308; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .ticket { padding: 10px 0; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: bold; cursor: pointer; background: #f8fafc; color: #0f172a; }
+    .ticket.selected { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .ticket.pending { background: #fef08a; color: #854d0e; cursor: not-allowed; }
+    .ticket.booked { background: #fecaca; color: #991b1b; cursor: not-allowed; }
+    .amount-summary { margin-top: 8px; padding: 10px 12px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; font-size: 14px; color: #0f172a; }
+
+    .payment-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 12px; margin-bottom: 14px; font-size: 14px; }
+    .payment-title { font-weight: bold; color: #0f766e; margin-bottom: 10px; font-size: 15px; }
+    .account-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .account-card:last-of-type { margin-bottom: 6px; }
+    .account-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .provider-logo-box { width: 48px; height: 48px; border-radius: 10px; background: #ffffff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .provider-logo-img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+    .account-meta { line-height: 1.35; }
+    .account-provider { font-size: 13px; font-weight: bold; color: #0f172a; }
+    .account-number { font-size: 14px; font-weight: bold; color: #0f766e; letter-spacing: 0.3px; }
+    .account-holder { font-size: 12px; color: #475569; }
+    .copy-btn { background: #0f766e; color: #ffffff; border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0; transition: background 0.15s ease; }
+    .copy-btn.copied { background: #15803d; }
+
+    .tx-note-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #7dd3fc;
+      color: #0f172a;
+      font-size: 13px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12);
+    }
+    .premium-tg-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2AABEE 0%, #1D8ED8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(29, 142, 216, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+    }
+    .premium-tg-svg {
+      width: 24px;
+      height: 24px;
+    }
+    .tx-note-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .tx-note-text a {
+      color: #0369a1;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .tx-note-text a:hover {
+      text-decoration: underline;
+    }
+
+    label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 14px; font-weight: bold; }
+    input { width: 100%; padding: 9px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 14px; color: #0f172a; }
+    .primary-btn { margin-top: 14px; width: 100%; padding: 12px; background: #0f766e; color: #ffffff; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .primary-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    #statusMsg { margin-top: 14px; font-size: 15px; text-align: center; font-weight: bold; }
+
+    .fun-waiting-card {
+      background: linear-gradient(135deg, #f0fdfa 0%, #fef9c3 100%);
+      border: 2px solid #2dd4bf;
+      border-radius: 16px;
+      padding: 16px;
+      color: #0f172a;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .spinner-stage {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .raffle-spinner-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 5px solid transparent;
+      border-top-color: #0f766e;
+      border-right-color: #f59e0b;
+      border-bottom-color: #0284c7;
+      border-left-color: #16a34a;
+      animation: spinWheel 1.15s linear infinite;
+    }
+    .raffle-spinner-core {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      animation: wobbleTicket 1.6s ease-in-out infinite;
+    }
+    .fun-waiting-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #0f766e;
+    }
+    .fun-waiting-sub {
+      font-size: 12px;
+      color: #475569;
+      font-weight: normal;
+    }
+    @keyframes spinWheel {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes wobbleTicket {
+      0%, 100% { transform: scale(1) rotate(-6deg); }
+      50% { transform: scale(1.08) rotate(6deg); }
+    }
+
+    .status-badge-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      width: 100%;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+    .status-badge-card.approved {
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      color: #14532d;
+    }
+    .status-badge-card.rejected {
+      background: #fee2e2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+    }
+    .status-badge-logo {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+    .status-badge-text {
+      text-align: left;
+      line-height: 1.3;
+    }
+    .status-badge-title {
+      font-size: 17px;
+      font-weight: bold;
+    }
+    .status-badge-sub {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden;" aria-hidden="true">
+    <symbol id="flag-et" viewBox="0 0 60 36">
+      <rect width="60" height="12" y="0" fill="#078930"/>
+      <rect width="60" height="12" y="12" fill="#FCDD09"/>
+      <rect width="60" height="12" y="24" fill="#DA121A"/>
+      <circle cx="30" cy="18" r="9.5" fill="#0F47AF"/>
+      <polygon points="30,10.5 32.1,16.2 38.2,16.2 33.3,19.8 35.2,25.5 30,22 24.8,25.5 26.7,19.8 21.8,16.2 27.9,16.2" fill="#FCDD09"/>
+    </symbol>
+    <symbol id="flag-gb" viewBox="0 0 60 36">
+      <rect width="60" height="36" fill="#012169"/>
+      <path d="M0,0 L60,36 M60,0 L0,36" stroke="#FFFFFF" stroke-width="6"/>
+      <path d="M0,0 L60,36 M60,0 L0,36" stroke="#C8102E" stroke-width="3"/>
+      <path d="M30,0 L30,36 M0,18 L60,18" stroke="#FFFFFF" stroke-width="10"/>
+      <path d="M30,0 L30,36 M0,18 L60,18" stroke="#C8102E" stroke-width="6"/>
+    </symbol>
+    <symbol id="logo-telegram-premium" viewBox="0 0 24 24">
+      <path fill="#FFFFFF" d="M21.2 4.3c.3-.1.6.1.5.5l-3 14.2c-.1.4-.5.6-.9.4l-4.2-3.1-2 1.9c-.2.2-.5.3-.8.2l.3-4.3 7.8-7.1c.3-.3-.1-.5-.4-.2L8.5 12.6l-4.2-1.3c-.4-.1-.4-.7 0-.9L21.2 4.3z"/>
+    </symbol>
+    <symbol id="logo-approved" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22" fill="#16a34a"/>
+      <circle cx="24" cy="24" r="18" fill="none" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <path d="M14.5 24.5 L21 31 L34 17.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="logo-rejected" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22" fill="#dc2626"/>
+      <path d="M16.5 16.5 L31.5 31.5 M31.5 16.5 L16.5 31.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="logo-soldout" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="25" fill="#059669"/>
+      <circle cx="28" cy="28" r="21" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 2"/>
+      <path d="M15 22 L21 31 L28 20 L35 31 L41 22 L38 36 L18 36 Z" fill="#fef08a"/>
+      <circle cx="39" cy="17" r="8" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+      <path d="M35.8 17.2 L38.1 19.5 L42.3 15" fill="none" stroke="#fef08a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <div class="container">
+    <div id="langGate" class="lang-gate">
+      <h1>ቋንቋ ይምረጡ / Choose Language</h1>
+      <p>ለመቀጠል የሚፈልጉትን ቋንቋ ይጫኑ<br/>Select your preferred language to continue</p>
+      <div class="lang-choices">
+        <button type="button" class="lang-choice-btn" onclick="selectInitialLanguage('am')">
+          <svg class="flag-svg"><use href="#flag-et"></use></svg>
+          <span>አማርኛ</span>
+        </button>
+        <button type="button" class="lang-choice-btn" onclick="selectInitialLanguage('en')">
+          <svg class="flag-svg"><use href="#flag-gb"></use></svg>
+          <span>English</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mainApp">
+      <div class="top-bar">
+        <button type="button" class="mini-lang-btn" id="switchLangBtn" onclick="openLanguageGate()">
+          <svg class="mini-flag-svg" id="currentFlagIcon"><use href="#flag-et"></use></svg>
+          <span id="currentLangLabel">አማርኛ</span>
+        </button>
+      </div>
+
+      <div class="welcome-banner">
+        <h1 id="welcomeTitle">🎉 እንኳን ደህና መጡ!</h1>
+        <p id="welcomeSubtitle">ወደ አደይ የቤት እቃዎች እጣ — እቃውን ይንኩና የእጣ ቁጥርዎን ይምረጡ</p>
+      </div>
+
+      <div id="winnerBanner" class="winner-banner">
+        <div class="winner-title" id="winnerTitle">🏆 የዕጣ አሸናፊ ተረጋግጧል!</div>
+        <div class="winner-details" id="winnerDetails"></div>
+      </div>
+
+      <div id="prizeCard" class="card prize-box" onclick="handlePrizeTap()">
+        <div class="prize-img-wrap">
+          <button type="button" class="carousel-btn prev" id="prevPhotoBtn" onclick="prevPhoto(event)">‹</button>
+          <img id="prizeImg" src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80" alt="የእጣ የቤት እቃ" />
+          <button type="button" class="carousel-btn next" id="nextPhotoBtn" onclick="nextPhoto(event)">›</button>
+          <div class="carousel-badge" id="photoCounter">1/1</div>
+        </div>
+        <div id="prizeName" style="font-size: 17px; font-weight: bold; color: #0f172a;">🛋️ ዘመናዊ የቤት እቃ እጣ</div>
+        <div id="totalTicketsText" style="font-size: 13px; color: #475569; margin-top: 4px;">አጠቃላይ ቲኬት: 100</div>
+        <div class="price-pill" id="ticketPriceBadge">💰 የአንድ ቁጥር ዋጋ: 100 ብር</div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-num" id="bookedCount">0</div><div class="stat-label" id="bookedLabel">የቆረጡ ሰዎች</div></div>
+          <div class="stat-box"><div class="stat-num" id="pendingCount">0</div><div class="stat-label" id="pendingLabel">በመጠባበቅ ላይ</div></div>
+          <div class="stat-box"><div class="stat-num" id="availableCount">100</div><div class="stat-label" id="availableLabel">የቀረ / የሚቻል</div></div>
+        </div>
+
+        <div id="soldOutBanner" class="soldout-card">
+          <svg class="soldout-logo-svg" aria-hidden="true"><use href="#logo-soldout"></use></svg>
+          <div class="soldout-text-wrap">
+            <div class="soldout-title" id="soldOutTitle">✅ የዚህ እጣ ቲኬቶች ሙሉ በሙሉ ተጠናቀዋል!</div>
+            <div class="soldout-sub" id="soldOutSub">ሁሉም ቁጥሮች ተይዘዋል — የዕጣ ውጤት ወይም አዲስ ፖስት ይጠብቁ</div>
+          </div>
+        </div>
+
+        <div class="tap-hint" id="tapHint">👆 እቃውን ይንኩ — የእጣ ቁጥር ለመምረጥ</div>
+        <div class="wait-notice" id="waitForPostNotice">⏳ አዲስ እቃ post እስኪደረግ እጠብቁ</div>
+      </div>
+
+      <div id="numbersSection" class="card step-section">
+        <div class="step-header">
+          <h2 id="numbersTitle">🔢 የእጣ ቁጥር ይምረጡ</h2>
+          <button type="button" class="back-btn" id="backToPrizeBtn" onclick="openPrizeSection()">← ወደ እቃው</button>
+        </div>
+        <div class="legend" id="legendBox">
+          <span>⬜ ክፍት</span>
+          <span>🟨 በመጠባበቅ ላይ</span>
+          <span>🟥 የተያዘ</span>
+        </div>
+        <div class="picker-tools">
+          <input type="text" id="ticketSearchInput" class="search-input" placeholder="ቁጥር ፈልግ (ለምሳሌ 25)..." oninput="renderTicketsGrid()" />
+          <button type="button" class="random-pick-btn" id="randomPickBtn" onclick="pickRandomTickets(3)">🎲 3 ምረጥ</button>
+        </div>
+        <div id="grid" class="grid"></div>
+        <div><span id="selectedNumsPrefix">የተመረጡ ቁጥሮች:</span> <strong id="selectedList">ምንም አልተመረጠም</strong></div>
+        <div class="amount-summary">
+          <span id="totalAmountPrefix">ጠቅላላ ክፍያ:</span>
+          <strong id="totalAmountText" style="color: #0f766e;">0 ብር</strong>
+        </div>
+        <button type="button" id="toPaymentBtn" class="primary-btn" onclick="openPaymentSection()" disabled>ወደ ክፍያ አማራጭ ይቀጥሉ →</button>
+      </div>
+
+      <div id="paymentSection" class="card step-section">
+        <div class="step-header">
+          <h2 id="paymentTitle">💳 የክፍያ አማራጭ</h2>
+          <button type="button" class="back-btn" id="backToNumbersBtn" onclick="openNumbersSection()">← ቁጥር ቀይር</button>
+        </div>
+        <div class="payment-box">
+          <div class="payment-title" id="paymentAccountsTitle">ክፍያ የሚፈጸምባቸው አካውንቶች</div>
+
+          <div class="account-card">
+            <div class="account-left">
+              <div class="provider-logo-box" id="telebirrLogoBox">
+                <img class="provider-logo-img" id="telebirrLogoImg" src="/images/telebirr-logo.png" alt="Telebirr Logo" />
+              </div>
+              <div class="account-meta">
+                <div class="account-provider" id="telebirrName">Telebirr</div>
+                <div class="account-number" id="telebirrAccText">0985427286</div>
+                <div class="account-holder"><span id="holderPrefix1">ስም:</span> <strong>Eyob</strong></div>
+              </div>
+            </div>
+            <button type="button" class="copy-btn" id="copyTelebirrBtn" onclick="copyAccountNumber('0985427286', 'copyTelebirrBtn')">Copy</button>
+          </div>
+
+          <div class="account-card">
+            <div class="account-left">
+              <div class="provider-logo-box" id="cbeLogoBox">
+                <img class="provider-logo-img" id="cbeLogoImg" src="/images/cbe-logo.png" alt="CBE Birr Logo" />
+              </div>
+              <div class="account-meta">
+                <div class="account-provider" id="cbeName">CBE Birr</div>
+                <div class="account-number" id="cbeAccText">1000488492687</div>
+                <div class="account-holder"><span id="holderPrefix2">ስም:</span> <strong>Eyob</strong></div>
+              </div>
+            </div>
+            <button type="button" class="copy-btn" id="copyCbeBtn" onclick="copyAccountNumber('1000488492687', 'copyCbeBtn')">Copy</button>
+          </div>
+
+          <div style="margin-top: 8px; font-size: 13px; color: #0f766e;"><span id="paymentNumsPrefix">የተመረጡ ቁጥሮች:</span> <strong id="paymentSelectedNums">-</strong></div>
+          <div style="margin-top: 4px; font-size: 14px; color: #0f172a;"><span id="paymentAmountPrefix">የሚከፈል ብር:</span> <strong id="paymentTotalAmount" style="color: #0f766e;">0 ብር</strong></div>
+
+          <div class="tx-note-box">
+            <div class="premium-tg-badge" aria-hidden="true">
+              <svg class="premium-tg-svg"><use href="#logo-telegram-premium"></use></svg>
+            </div>
+            <div class="tx-note-text" id="txShopNote">
+              ከታች <strong>Transaction ID</strong> ያስገቡ። Screenshot ወይም ተጨማሪ መረጃ በ Telegram መላክ ከፈለጉ <a href="https://t.me/adey_shop" target="_blank" rel="noopener noreferrer">@adey_shop</a> ይላኩ።
+            </div>
+          </div>
+        </div>
+
+        <label for="name" id="nameLabel">ሙሉ ስም</label>
+        <input type="text" id="name" placeholder="ስምዎን ያስገቡ" required />
+
+        <label for="phone" id="phoneLabel">ስልክ ቁጥር</label>
+        <input type="tel" id="phone" placeholder="09..." required />
+
+        <label for="transactionId" id="txLabel">Transaction ID</label>
+        <input type="text" id="transactionId" placeholder="ለምሳሌ FT26347XXXX ወይም TXN123456" required />
+
+        <button type="button" class="primary-btn" id="submitBtn">ጥያቄ ላክ</button>
+        <div id="statusMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_KEY = 'adey_selected_numbers_v1';
+    const DEFAULT_IMG = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80';
+    let ticketPrice = 100;
+    let totalTickets = 100;
+    let prizeName = 'ዘመናዊ የቤት እቃ እጣ';
+    let prizeImages = [DEFAULT_IMG];
+    let currentPhotoIndex = 0;
+    let isPostActive = true;
+    let latestTicketsList = [];
+    let latestWinner = null;
+    let currentAvailableCount = 100;
+
+    function loadSavedSelection() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map(Number).filter((n) => !Number.isNaN(n) && n > 0);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSelection(nums) {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nums));
+      } catch (e) {}
+    }
+
+    function resetSubmitForNewSelection() {
+      const submitBtn = document.getElementById('submitBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      if (submitBtn) submitBtn.disabled = false;
+      if (statusMsg) {
+        statusMsg.innerHTML = '';
+        statusMsg.textContent = '';
+      }
+    }
+
+    const translations = {
+      am: {
+        pageTitle: 'አደይ የቤት እቃዎች እጣ',
+        currentLangLabel: 'አማርኛ',
+        flagHref: '#flag-et',
+        welcomeTitle: '🎉 እንኳን ደህና መጡ!',
+        welcomeSubtitle: 'ወደ አደይ የቤት እቃዎች እጣ — እቃውን ይንኩና የእጣ ቁጥርዎን ይምረጡ',
+        winnerTitle: '🏆 የዕጣ አሸናፊ ተረጋግጧል!',
+        prizeAlt: 'የእጣ የቤት እቃ',
+        prizeFallback: '🛋️ የእጣ የቤት እቃ',
+        totalTicketsPrefix: 'አጠቃላይ ቲኬት:',
+        ticketPricePrefix: '💰 የአንድ ቁጥር ዋጋ:',
+        bookedLabel: 'የቆረጡ ሰዎች',
+        pendingLabel: 'በመጠባበቅ ላይ',
+        availableLabel: 'የቀረ / የሚቻል',
+        soldOutTitle: '✅ የዚህ እጣ ቲኬቶች ሙሉ በሙሉ ተጠናቀዋል!',
+        soldOutSub: 'ሁሉም ቁጥሮች ተይዘዋል — የዕጣ ውጤት ወይም አዲስ ፖስት ይጠብቁ',
+        soldOutTapHint: '🎟️ ሁሉም ቲኬቶች ተጠናቀዋል (Sold Out)',
+        tapHint: '👆 እቃውን ይንኩ — የእጣ ቁጥር ለመምረጥ',
+        waitingTapHint: '🔒 እቃ ሲፖሰት ይከፈታል',
+        waitForPostMsg: '⏳ አዲስ እቃ post እስኪደረግ እጠብቁ',
+        numbersTitle: '🔢 የእጣ ቁጥር ይምረጡ',
+        backToPrizeBtn: '← ወደ እቃው',
+        legend: '<span>⬜ ክፍት</span><span>🟨 በመጠባበቅ ላይ</span><span>🟥 የተያዘ</span>',
+        searchPlaceholder: 'ቁጥር ፈልግ (ለምሳሌ 25)...',
+        randomPickBtn: '🎲 3 ምረጥ',
+        selectedNumsPrefix: 'የተመረጡ ቁጥሮች:',
+        noneSelected: 'ምንም አልተመረጠም',
+        totalAmountPrefix: 'ጠቅላላ ክፍያ:',
+        currencySuffix: 'ብር',
+        toPaymentBtn: 'ወደ ክፍያ አማራጭ ይቀጥሉ →',
+        paymentTitle: '💳 የክፍያ አማራጭ',
+        backToNumbersBtn: '← ቁጥር ቀይር',
+        paymentAccountsTitle: 'ክፍያ የሚፈጸምባቸው አካውንቶች',
+        telebirrName: 'Telebirr',
+        cbeName: 'CBE Birr',
+        holderPrefix: 'ስም:',
+        copyBtn: 'Copy',
+        copiedBtn: 'Copied!',
+        paymentNumsPrefix: 'የተመረጡ ቁጥሮች:',
+        paymentAmountPrefix: 'የሚከፈል ብር:',
+        txShopNote: 'ከታች <strong>Transaction ID</strong> ያስገቡ። Screenshot ወይም ተጨማሪ መረጃ በ Telegram መላክ ከፈለጉ <a href="https://t.me/adey_shop" target="_blank" rel="noopener noreferrer">@adey_shop</a> ይላኩ።',
+        nameLabel: 'ሙሉ ስም',
+        namePlaceholder: 'ስምዎን ያስገቡ',
+        phoneLabel: 'ስልክ ቁጥር',
+        phonePlaceholder: '09...',
+        txLabel: 'Transaction ID',
+        txPlaceholder: 'ለምሳሌ FT26347XXXX ወይም TXN123456',
+        submitBtn: 'ጥያቄ ላክ',
+        waitingMsg: 'ክፍያዋ እስኪረጋገጥ ይጠብቁ...',
+        waitingSub: 'የዕጣ ቁጥርዎ እየተረጋገጠ ነው — ዕድልዎን ይጠብቁ!',
+        approvedTitle: 'Approve — ጸድቋል',
+        approvedSub: 'የመረጡት የእጣ ቁጥር በስኬት ተረጋግጧል',
+        rejectedTitle: 'Reject — ውድቅ ተደርጓል',
+        rejectedSub: 'ጥያቄዎ አልጸደቀም፤ እባክዎ እንደገና ይሞክሩ',
+        selectNumberError: 'እባክዎ ቢያንስ አንድ የእጣ ቁጥር ይምረጡ።',
+        missingFieldsError: 'እባክዎ ስም፣ ስልክ ቁጥር እና Transaction ID ያስገቡ።',
+        genericError: 'ስህተት ተፈጥሯል።',
+        networkError: 'የኔትወርክ ግንኙነት ተቋርጧል፣ እንደገና ይሞክሩ።'
+      },
+      en: {
+        pageTitle: 'Adey Furniture Raffle',
+        currentLangLabel: 'English',
+        flagHref: '#flag-gb',
+        welcomeTitle: '🎉 Welcome!',
+        welcomeSubtitle: 'Welcome to Adey Furniture Raffle — tap the item and choose your ticket numbers',
+        winnerTitle: '🏆 Raffle Winner Confirmed!',
+        prizeAlt: 'Raffle Furniture Item',
+        prizeFallback: '🛋️ Raffle Furniture Item',
+        totalTicketsPrefix: 'Total Tickets:',
+        ticketPricePrefix: '💰 Price per Number:',
+        bookedLabel: 'Booked',
+        pendingLabel: 'Pending',
+        availableLabel: 'Available',
+        soldOutTitle: '✅ All Tickets for This Raffle Are Sold Out!',
+        soldOutSub: 'Every ticket number is taken — wait for the draw or a new post',
+        soldOutTapHint: '🎟️ All Tickets Completed (Sold Out)',
+        tapHint: '👆 Tap the item — to choose ticket numbers',
+        waitingTapHint: '🔒 Opens once a new item is posted',
+        waitForPostMsg: '⏳ Please wait until a new item is posted',
+        numbersTitle: '🔢 Choose Ticket Numbers',
+        backToPrizeBtn: '← Back to Item',
+        legend: '<span>⬜ Available</span><span>🟨 Pending</span><span>🟥 Booked</span>',
+        searchPlaceholder: 'Search number (e.g. 25)...',
+        randomPickBtn: '🎲 Pick 3',
+        selectedNumsPrefix: 'Selected Numbers:',
+        noneSelected: 'None selected',
+        totalAmountPrefix: 'Total Amount:',
+        currencySuffix: 'Birr',
+        toPaymentBtn: 'Continue to Payment →',
+        paymentTitle: '💳 Payment Options',
+        backToNumbersBtn: '← Change Numbers',
+        paymentAccountsTitle: 'Payment Accounts',
+        telebirrName: 'Telebirr',
+        cbeName: 'CBE Birr',
+        holderPrefix: 'Name:',
+        copyBtn: 'Copy',
+        copiedBtn: 'Copied!',
+        paymentNumsPrefix: 'Selected Numbers:',
+        paymentAmountPrefix: 'Amount to Pay:',
+        txShopNote: 'Enter your <strong>Transaction ID</strong> below. If you want to send a screenshot on Telegram, message <a href="https://t.me/adey_shop" target="_blank" rel="noopener noreferrer">@adey_shop</a>.',
+        nameLabel: 'Full Name',
+        namePlaceholder: 'Enter your full name',
+        phoneLabel: 'Phone Number',
+        phonePlaceholder: '09...',
+        txLabel: 'Transaction ID',
+        txPlaceholder: 'e.g. FT26347XXXX or TXN123456',
+        submitBtn: 'Submit Request',
+        waitingMsg: 'Please wait while payment is being verified...',
+        waitingSub: 'Verifying your raffle entry — good luck!',
+        approvedTitle: 'Approved',
+        approvedSub: 'Your ticket numbers have been confirmed',
+        rejectedTitle: 'Rejected',
+        rejectedSub: 'Your payment request was not approved',
+        selectNumberError: 'Please select at least one ticket number.',
+        missingFieldsError: 'Please enter your name, phone number, and Transaction ID.',
+        genericError: 'An error occurred.',
+        networkError: 'Network connection interrupted, please try again.'
+      }
+    };
+
+    let currentLang = 'am';
+    let selectedNumbers = loadSavedSelection();
+    let pollTimer = null;
+
+    function renderActivePhoto() {
+      const imgs = Array.isArray(prizeImages) && prizeImages.length ? prizeImages : [DEFAULT_IMG];
+      if (currentPhotoIndex >= imgs.length) currentPhotoIndex = 0;
+      if (currentPhotoIndex < 0) currentPhotoIndex = imgs.length - 1;
+
+      const prizeImg = document.getElementById('prizeImg');
+      const prevBtn = document.getElementById('prevPhotoBtn');
+      const nextBtn = document.getElementById('nextPhotoBtn');
+      const counter = document.getElementById('photoCounter');
+
+      if (prizeImg) {
+        prizeImg.style.display = '';
+        const targetSrc = imgs[currentPhotoIndex];
+        if (prizeImg.getAttribute('data-active-src') !== targetSrc) {
+          prizeImg.setAttribute('data-active-src', targetSrc);
+          prizeImg.src = targetSrc;
+        }
+      }
+
+      const hasMultiple = imgs.length > 1;
+      if (prevBtn) prevBtn.style.display = hasMultiple ? 'flex' : 'none';
+      if (nextBtn) nextBtn.style.display = hasMultiple ? 'flex' : 'none';
+      if (counter) {
+        counter.style.display = hasMultiple ? 'block' : 'none';
+        counter.textContent = `${currentPhotoIndex + 1}/${imgs.length}`;
+      }
+    }
+
+    function prevPhoto(event) {
+      if (event) event.stopPropagation();
+      const imgs = Array.isArray(prizeImages) && prizeImages.length ? prizeImages : [DEFAULT_IMG];
+      currentPhotoIndex = (currentPhotoIndex - 1 + imgs.length) % imgs.length;
+      renderActivePhoto();
+    }
+
+    function nextPhoto(event) {
+      if (event) event.stopPropagation();
+      const imgs = Array.isArray(prizeImages) && prizeImages.length ? prizeImages : [DEFAULT_IMG];
+      currentPhotoIndex = (currentPhotoIndex + 1) % imgs.length;
+      renderActivePhoto();
+    }
+
+    function updateWinnerBanner() {
+      const banner = document.getElementById('winnerBanner');
+      const details = document.getElementById('winnerDetails');
+      if (!banner || !details) return;
+
+      if (latestWinner && latestWinner.confirmed) {
+        banner.style.display = 'block';
+        if (currentLang === 'en') {
+          details.textContent = `Ticket #${latestWinner.number} — ${latestWinner.buyer} (${latestWinner.prizeName})`;
+        } else {
+          details.textContent = `ቁጥር #${latestWinner.number} — ${latestWinner.buyer} (${latestWinner.prizeName})`;
+        }
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function updateSoldOutState() {
+      const t = translations[currentLang];
+      const soldOutCard = document.getElementById('soldOutBanner');
+      const soldOutTitle = document.getElementById('soldOutTitle');
+      const soldOutSub = document.getElementById('soldOutSub');
+      const tapHint = document.getElementById('tapHint');
+
+      if (soldOutTitle) soldOutTitle.textContent = t.soldOutTitle;
+      if (soldOutSub) soldOutSub.textContent = t.soldOutSub;
+
+      const isSoldOut = isPostActive && latestTicketsList.length > 0 && currentAvailableCount === 0;
+      if (soldOutCard) {
+        soldOutCard.style.display = isSoldOut ? 'flex' : 'none';
+      }
+      if (tapHint && isSoldOut) {
+        tapHint.textContent = t.soldOutTapHint;
+        tapHint.classList.remove('waiting');
+        tapHint.classList.add('soldout');
+      } else if (tapHint) {
+        tapHint.classList.remove('soldout');
+      }
+    }
+
+    function renderWaitingSpinner(statusMsg, customText) {
+      const t = translations[currentLang];
+      const titleText = customText || t.waitingMsg;
+      statusMsg.innerHTML = `
+        <div class="fun-waiting-card">
+          <div class="spinner-stage" aria-hidden="true">
+            <div class="raffle-spinner-ring"></div>
+            <div class="raffle-spinner-core">🎟️</div>
+          </div>
+          <div class="fun-waiting-title">${titleText}</div>
+          <div class="fun-waiting-sub">${t.waitingSub}</div>
+        </div>
+      `;
+    }
+
+    function renderStatusBadge(statusMsg, state) {
+      const t = translations[currentLang];
+      if (state === 'approved') {
+        statusMsg.innerHTML = `
+          <div class="status-badge-card approved">
+            <svg class="status-badge-logo"><use href="#logo-approved"></use></svg>
+            <div class="status-badge-text">
+              <div class="status-badge-title">${t.approvedTitle}</div>
+              <div class="status-badge-sub">${t.approvedSub}</div>
+            </div>
+          </div>
+        `;
+      } else if (state === 'rejected') {
+        statusMsg.innerHTML = `
+          <div class="status-badge-card rejected">
+            <svg class="status-badge-logo"><use href="#logo-rejected"></use></svg>
+            <div class="status-badge-text">
+              <div class="status-badge-title">${t.rejectedTitle}</div>
+              <div class="status-badge-sub">${t.rejectedSub}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function updateConfigDisplays() {
+      const t = translations[currentLang];
+      document.getElementById('prizeName').textContent = `🛋️ ${prizeName}`;
+      document.getElementById('totalTicketsText').textContent = `${t.totalTicketsPrefix} ${totalTickets}`;
+      document.getElementById('ticketPriceBadge').textContent = `${t.ticketPricePrefix} ${ticketPrice.toLocaleString()} ${t.currencySuffix}`;
+      renderActivePhoto();
+
+      const tapHint = document.getElementById('tapHint');
+      const waitNotice = document.getElementById('waitForPostNotice');
+      if (!isPostActive) {
+        if (tapHint) {
+          tapHint.textContent = t.waitingTapHint;
+          tapHint.classList.add('waiting');
+          tapHint.classList.remove('soldout');
+        }
+        if (waitNotice) {
+          waitNotice.textContent = t.waitForPostMsg;
+          waitNotice.style.display = 'block';
+        }
+        const numbersActive = document.getElementById('numbersSection').classList.contains('active');
+        const paymentActive = document.getElementById('paymentSection').classList.contains('active');
+        if (numbersActive || paymentActive) {
+          showSection('prize');
+          if (waitNotice) waitNotice.style.display = 'block';
+        }
+      } else {
+        if (tapHint) {
+          tapHint.textContent = t.tapHint;
+          tapHint.classList.remove('waiting');
+        }
+        if (waitNotice) {
+          waitNotice.style.display = 'none';
+        }
+      }
+      updateSoldOutState();
+    }
+
+    function handlePrizeTap() {
+      const t = translations[currentLang];
+      const waitNotice = document.getElementById('waitForPostNotice');
+      if (!isPostActive) {
+        if (waitNotice) {
+          waitNotice.textContent = t.waitForPostMsg;
+          waitNotice.style.display = 'block';
+        }
+        return;
+      }
+      if (waitNotice) waitNotice.style.display = 'none';
+      openNumbersSection();
+    }
+
+    function formatAmount() {
+      const t = translations[currentLang];
+      const total = selectedNumbers.length * ticketPrice;
+      return `${total.toLocaleString()} ${t.currencySuffix}`;
+    }
+
+    function updateAmountDisplays() {
+      const formatted = formatAmount();
+      document.getElementById('totalAmountText').textContent = formatted;
+      document.getElementById('paymentTotalAmount').textContent = formatted;
+    }
+
+    function setupLogoFallback(imgId, basePath, fallbackText, fallbackColor) {
+      const img = document.getElementById(imgId);
+      if (!img) return;
+      const candidates = [
+        basePath + '.png',
+        basePath + '.jpg',
+        basePath + '.jpeg',
+        basePath + '.webp'
+      ];
+      let idx = 0;
+      img.addEventListener('error', function () {
+        idx += 1;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else {
+          img.style.display = 'none';
+          img.parentElement.innerHTML = `<span style="font-size:11px;font-weight:bold;color:${fallbackColor};">${fallbackText}</span>`;
+        }
+      });
+    }
+
+    setupLogoFallback('telebirrLogoImg', '/images/telebirr-logo', 'TB', '#0072BC');
+    setupLogoFallback('cbeLogoImg', '/images/cbe-logo', 'CBE', '#5E17EB');
+
+    document.getElementById('prizeImg').addEventListener('error', function () {
+      const t = translations[currentLang];
+      this.style.display = 'none';
+      const fallback = document.createElement('div');
+      fallback.style.cssText = 'font-size:20px;font-weight:bold;color:#0f172a;padding:16px;text-align:center;';
+      fallback.textContent = t.prizeFallback;
+      this.parentElement.appendChild(fallback);
+    });
+
+    function applyLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'am';
+      const t = translations[currentLang];
+      document.documentElement.lang = currentLang;
+      document.title = t.pageTitle;
+
+      document.getElementById('currentLangLabel').textContent = t.currentLangLabel;
+      const flagUse = document.querySelector('#currentFlagIcon use');
+      if (flagUse) flagUse.setAttribute('href', t.flagHref);
+
+      document.getElementById('welcomeTitle').textContent = t.welcomeTitle;
+      document.getElementById('welcomeSubtitle').textContent = t.welcomeSubtitle;
+      document.getElementById('winnerTitle').textContent = t.winnerTitle;
+      const img = document.getElementById('prizeImg');
+      if (img) img.alt = t.prizeAlt;
+      document.getElementById('bookedLabel').textContent = t.bookedLabel;
+      document.getElementById('pendingLabel').textContent = t.pendingLabel;
+      document.getElementById('availableLabel').textContent = t.availableLabel;
+
+      document.getElementById('numbersTitle').textContent = t.numbersTitle;
+      document.getElementById('backToPrizeBtn').textContent = t.backToPrizeBtn;
+      document.getElementById('legendBox').innerHTML = t.legend;
+      document.getElementById('ticketSearchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('randomPickBtn').textContent = t.randomPickBtn;
+      document.getElementById('selectedNumsPrefix').textContent = t.selectedNumsPrefix;
+      document.getElementById('selectedList').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : t.noneSelected;
+      document.getElementById('totalAmountPrefix').textContent = t.totalAmountPrefix;
+      document.getElementById('toPaymentBtn').textContent = t.toPaymentBtn;
+
+      document.getElementById('paymentTitle').textContent = t.paymentTitle;
+      document.getElementById('backToNumbersBtn').textContent = t.backToNumbersBtn;
+      document.getElementById('paymentAccountsTitle').textContent = t.paymentAccountsTitle;
+      document.getElementById('telebirrName').textContent = t.telebirrName;
+      document.getElementById('cbeName').textContent = t.cbeName;
+      document.getElementById('holderPrefix1').textContent = t.holderPrefix;
+      document.getElementById('holderPrefix2').textContent = t.holderPrefix;
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        if (!btn.classList.contains('copied')) btn.textContent = t.copyBtn;
+      });
+      document.getElementById('paymentNumsPrefix').textContent = t.paymentNumsPrefix;
+      document.getElementById('paymentSelectedNums').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : '-';
+      document.getElementById('paymentAmountPrefix').textContent = t.paymentAmountPrefix;
+      document.getElementById('txShopNote').innerHTML = t.txShopNote;
+
+      document.getElementById('nameLabel').textContent = t.nameLabel;
+      document.getElementById('name').placeholder = t.namePlaceholder;
+      document.getElementById('phoneLabel').textContent = t.phoneLabel;
+      document.getElementById('phone').placeholder = t.phonePlaceholder;
+      document.getElementById('txLabel').textContent = t.txLabel;
+      document.getElementById('transactionId').placeholder = t.txPlaceholder;
+      document.getElementById('submitBtn').textContent = t.submitBtn;
+
+      updateConfigDisplays();
+      updateAmountDisplays();
+      updateWinnerBanner();
+    }
+
+    function selectInitialLanguage(lang) {
+      applyLanguage(lang);
+      document.getElementById('langGate').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+    }
+
+    function openLanguageGate() {
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('langGate').style.display = 'block';
+    }
+
+    function showSection(sectionName) {
+      document.getElementById('prizeCard').style.display = sectionName === 'prize' ? 'block' : 'none';
+      document.getElementById('numbersSection').classList.toggle('active', sectionName === 'numbers');
+      document.getElementById('paymentSection').classList.toggle('active', sectionName === 'payment');
+    }
+
+    function openPrizeSection() {
+      showSection('prize');
+    }
+
+    function openNumbersSection() {
+      if (!isPostActive) {
+        updateConfigDisplays();
+        return;
+      }
+      showSection('numbers');
+      loadTickets();
+    }
+
+    function openPaymentSection() {
+      if (!isPostActive) {
+        updateConfigDisplays();
+        return;
+      }
+      const t = translations[currentLang];
+      if (!selectedNumbers.length) {
+        alert(t.selectNumberError);
+        return;
+      }
+      resetSubmitForNewSelection();
+      document.getElementById('paymentSelectedNums').textContent = selectedNumbers.join(', ');
+      updateAmountDisplays();
+      showSection('payment');
+    }
+
+    function copyAccountNumber(accountNumber, btnId) {
+      const t = translations[currentLang];
+      const btn = document.getElementById(btnId);
+      const showCopied = () => {
+        if (!btn) return;
+        btn.textContent = t.copiedBtn;
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = t.copyBtn;
+          btn.classList.remove('copied');
+        }, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(accountNumber).then(showCopied).catch(() => {
+          fallbackCopy(accountNumber, showCopied);
+        });
+      } else {
+        fallbackCopy(accountNumber, showCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(temp);
+      if (cb) cb();
+    }
+
+    function renderTicketsGrid() {
+      const t = translations[currentLang];
+      const grid = document.getElementById('grid');
+      const searchRaw = (document.getElementById('ticketSearchInput').value || '').trim();
+      grid.innerHTML = '';
+
+      const filtered = latestTicketsList.filter((ticket) => {
+        if (!searchRaw) return true;
+        return String(ticket.number).includes(searchRaw);
+      });
+
+      filtered.forEach((ticket) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ticket';
+        btn.textContent = ticket.number;
+
+        if (ticket.status === 'booked') {
+          btn.classList.add('booked');
+          btn.disabled = true;
+        } else if (ticket.status === 'pending') {
+          btn.classList.add('pending');
+          btn.disabled = true;
+        } else {
+          if (selectedNumbers.includes(ticket.number)) {
+            btn.classList.add('selected');
+          }
+          btn.onclick = () => toggleNumber(ticket.number);
+        }
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('selectedList').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : t.noneSelected;
+      document.getElementById('paymentSelectedNums').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : '-';
+      updateAmountDisplays();
+      document.getElementById('toPaymentBtn').disabled = selectedNumbers.length === 0 || !isPostActive;
+    }
+
+    function pickRandomTickets(count) {
+      if (!isPostActive) return;
+      const availableNums = latestTicketsList
+        .filter((item) => item.status === 'available')
+        .map((item) => item.number);
+
+      selectedNumbers = [];
+      const pool = [...availableNums];
+      const picks = Math.min(count, pool.length);
+      for (let i = 0; i < picks; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        selectedNumbers.push(pool[idx]);
+        pool.splice(idx, 1);
+      }
+      selectedNumbers.sort((a, b) => a - b);
+      saveSelection(selectedNumbers);
+      resetSubmitForNewSelection();
+      renderTicketsGrid();
+    }
+
+    async function loadTickets() {
+      try {
+        const res = await fetch('/api/tickets');
+        const data = await res.json();
+
+        if (data.config) {
+          prizeName = data.config.prizeName || prizeName;
+          ticketPrice = Number(data.config.ticketPrice) || ticketPrice;
+          totalTickets = Number(data.config.totalTickets) || totalTickets;
+          isPostActive = typeof data.config.isPostActive === 'boolean' ? data.config.isPostActive : true;
+          const imgs = Array.isArray(data.config.prizeImages) && data.config.prizeImages.length
+            ? data.config.prizeImages
+            : (data.config.prizeImage ? [data.config.prizeImage] : [DEFAULT_IMG]);
+          if (JSON.stringify(imgs) !== JSON.stringify(prizeImages)) {
+            prizeImages = imgs;
+            currentPhotoIndex = 0;
+          }
+          updateConfigDisplays();
+        }
+
+        latestWinner = data.winner || null;
+        updateWinnerBanner();
+
+        const list = Array.isArray(data.tickets) ? data.tickets : [];
+        latestTicketsList = list;
+        const booked = list.filter((x) => x.status === 'booked').length;
+        const pending = list.filter((x) => x.status === 'pending').length;
+        const available = list.filter((x) => x.status === 'available').length;
+        currentAvailableCount = available;
+
+        document.getElementById('bookedCount').textContent = booked;
+        document.getElementById('pendingCount').textContent = pending;
+        document.getElementById('availableCount').textContent = available;
+
+        updateSoldOutState();
+
+        if (list.length > 0) {
+          selectedNumbers = selectedNumbers.filter((num) => {
+            const found = list.find((item) => item.number === num);
+            return found && found.status === 'available';
+          });
+          saveSelection(selectedNumbers);
+        }
+
+        renderTicketsGrid();
+      } catch (err) {
+        console.error('Failed to load tickets:', err);
+      }
+    }
+
+    function toggleNumber(num) {
+      if (!isPostActive) return;
+      if (selectedNumbers.includes(num)) {
+        selectedNumbers = selectedNumbers.filter((n) => n !== num);
+      } else {
+        selectedNumbers.push(num);
+        selectedNumbers.sort((a, b) => a - b);
+      }
+      saveSelection(selectedNumbers);
+      resetSubmitForNewSelection();
+      renderTicketsGrid();
+    }
+
+    function startStatusPolling(bookingId) {
+      if (pollTimer) clearInterval(pollTimer);
+      const statusMsg = document.getElementById('statusMsg');
+      const submitBtn = document.getElementById('submitBtn');
+
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch('/api/booking-status/' + bookingId);
+          if (!res.ok) return;
+          const data = await res.json();
+
+          if (data.status === 'approved') {
+            clearInterval(pollTimer);
+            renderStatusBadge(statusMsg, 'approved');
+            selectedNumbers = [];
+            saveSelection([]);
+            document.getElementById('transactionId').value = '';
+            if (submitBtn) submitBtn.disabled = false;
+            loadTickets();
+          } else if (data.status === 'rejected') {
+            clearInterval(pollTimer);
+            renderStatusBadge(statusMsg, 'rejected');
+            selectedNumbers = [];
+            saveSelection([]);
+            if (submitBtn) submitBtn.disabled = false;
+            loadTickets();
+          }
+        } catch (e) {
+          console.error('Polling error:', e);
+        }
+      }, 2000);
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      const t = translations[currentLang];
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const transactionId = document.getElementById('transactionId').value.trim();
+      const statusMsg = document.getElementById('statusMsg');
+      const submitBtn = document.getElementById('submitBtn');
+
+      if (!isPostActive) {
+        updateConfigDisplays();
+        statusMsg.style.color = '#b45309';
+        statusMsg.textContent = t.waitForPostMsg;
+        return;
+      }
+
+      if (!selectedNumbers.length) {
+        statusMsg.style.color = '#dc2626';
+        statusMsg.textContent = t.selectNumberError;
+        return;
+      }
+
+      if (!name || !phone || !transactionId) {
+        statusMsg.style.color = '#dc2626';
+        statusMsg.textContent = t.missingFieldsError;
+        return;
+      }
+
+      const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+
+      submitBtn.disabled = true;
+      renderWaitingSpinner(statusMsg, t.waitingMsg);
+
+      try {
+        const res = await fetch('/api/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            numbers: selectedNumbers,
+            name,
+            phone,
+            transactionId,
+            telegramUserId: tgUser ? tgUser.id : null,
+            telegramUsername: tgUser ? tgUser.username : null
+          })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          statusMsg.style.color = '#dc2626';
+          statusMsg.textContent = data.error || t.genericError;
+          submitBtn.disabled = false;
+          loadTickets();
+          return;
+        }
+
+        renderWaitingSpinner(statusMsg, data.message || t.waitingMsg);
+        startStatusPolling(data.bookingId);
+      } catch (err) {
+        statusMsg.style.color = '#dc2626';
+        statusMsg.textContent = t.networkError;
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadTickets();
+    setInterval(loadTickets, 5000);
+  </script>
+</body>
+</html>

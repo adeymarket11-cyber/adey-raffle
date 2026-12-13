@@ -1,0 +1,21 @@
+{
+  "name": "adey-raffle",
+  "version": "1.0.0",
+  "description": "Adey Furniture Raffle Telegram Mini App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "telegraf": "^4.16.3"
+  }
+}
