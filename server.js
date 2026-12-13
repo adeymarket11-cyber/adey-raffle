@@ -55,6 +55,7 @@ let raffleConfig = {
 let tickets = {};
 let bookings = {};
 let adminPostDrafts = {};
+let userLanguages = {};
 let lastWinner = null;
 
 let saveQueue = Promise.resolve();
@@ -455,12 +456,64 @@ bot.action(/^reject_(\d+)_([\d-]+)_([^_]+)$/, async (ctx) => {
   await handleRejectBooking(ctx, bookingId, nums, buyerTgId);
 });
 
-async function sendStartMenu(ctx) {
-  const firstName = ctx.from && ctx.from.first_name ? ctx.from.first_name : 'ወዳጃችን';
+async function sendLanguagePrompt(ctx) {
+  const firstName = ctx.from && ctx.from.first_name ? ctx.from.first_name : 'Friend';
+
+  const message =
+    `🌐 *እባክዎ ቋንቋ ይምረጡ / Please choose your language*\n` +
+    `ሰላም *${firstName}*! Welcome to *Adey Furniture Raffle*.`;
+
+  const keyboard = Markup.inlineKeyboard([
+    [
+      Markup.button.callback('🇪🇹 አማርኛ', 'lang_am'),
+      Markup.button.callback('🇬🇧 English', 'lang_en')
+    ]
+  ]);
+
+  try {
+    await ctx.reply(message, {
+      parse_mode: 'Markdown',
+      ...keyboard
+    });
+  } catch (err) {
+    console.error('Error in sendLanguagePrompt:', err.message);
+    await ctx.reply('Please choose language / ቋንቋ ይምረጡ:', keyboard);
+  }
+}
+
+async function sendMainMenuByLang(ctx, lang) {
+  const firstName = ctx.from && ctx.from.first_name ? ctx.from.first_name : (lang === 'en' ? 'Friend' : 'ወዳጃችን');
   const currentPrize = raffleConfig.isPostActive ? raffleConfig.prizeName : DEFAULT_PRIZE_NAME;
   const priceText = `${raffleConfig.ticketPrice.toLocaleString()} ብር`;
 
-  const welcomeMessage =
+  if (lang === 'en') {
+    const welcomeEn =
+      `🛋️ *Welcome to Adey Furniture Raffle, ${firstName}!*\n\n` +
+      `Win modern furniture easily through our raffle tickets.\n` +
+      `✨ *Current Item:* ${currentPrize}\n` +
+      `🎟️ *Ticket Price:* ${priceText}\n\n` +
+      `*How to participate:*\n` +
+      `1️⃣ Tap *«🎟️ Buy Ticket (Raffle App)»*\n` +
+      `2️⃣ Pick your ticket number(s) and complete payment\n` +
+      `3️⃣ Enter your *Transaction ID* to submit right away!`;
+
+    const keyboardEn = Markup.inlineKeyboard([
+      [Markup.button.webApp('🎟️ Buy Ticket (Raffle App)', MINI_APP_URL)],
+      [
+        Markup.button.callback('📌 How it works?', 'how_it_works_en'),
+        Markup.button.url('📞 እርዳታ', 'https://t.me/adey_shop')
+      ]
+    ]);
+
+    try {
+      await ctx.reply(welcomeEn, { parse_mode: 'Markdown', ...keyboardEn });
+    } catch (err) {
+      await ctx.reply(`Welcome to Adey Furniture Raffle (${priceText}/ticket)!`, keyboardEn);
+    }
+    return;
+  }
+
+  const welcomeAm =
     `🛋️ *እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ፣ ${firstName}!*\n\n` +
     `ዘመናዊ የቤት እቃዎችን በቀላል ዕጣ ለማሸነፍ እድሉን ይጠቀሙ።\n` +
     `✨ *የአሁኑ እቃ:* ${currentPrize}\n` +
@@ -470,39 +523,57 @@ async function sendStartMenu(ctx) {
     `2️⃣ የሚፈልጉትን የእጣ ቁጥር ይምረጡ እና ክፍያ ይፈጽሙ\n` +
     `3️⃣ *Transaction ID* በማስገባት ዕጣዎን ወዲያውኑ ያስመዝግቡ!`;
 
-  const keyboard = Markup.inlineKeyboard([
+  const keyboardAm = Markup.inlineKeyboard([
     [Markup.button.webApp('🎟️ ዕጣ ቁረጥ (Raffle App)', MINI_APP_URL)],
     [
-      Markup.button.callback('📌 እንዴት ይሰራል?', 'how_it_works'),
+      Markup.button.callback('📌 እንዴት ይሰራል?', 'how_it_works_am'),
       Markup.button.url('📞 እርዳታ', 'https://t.me/adey_shop')
     ]
   ]);
 
   try {
-    await ctx.reply(welcomeMessage, {
-      parse_mode: 'Markdown',
-      ...keyboard
-    });
+    await ctx.reply(welcomeAm, { parse_mode: 'Markdown', ...keyboardAm });
   } catch (err) {
-    console.error('Error in /start command:', err.message);
-    await ctx.reply(
-      `እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ (${priceText}/ቲኬት)! እጣ ለመቁረጥ ከታች ያለውን ቁልፍ ይጫኑ።`,
-      keyboard
-    );
+    await ctx.reply(`እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ (${priceText}/ቲኬት)!`, keyboardAm);
   }
 }
 
 bot.command('start', async (ctx) => {
-  await sendStartMenu(ctx);
+  await sendLanguagePrompt(ctx);
 });
 
-bot.action('how_it_works', async (ctx) => {
+bot.action('lang_am', async (ctx) => {
+  const userKey = ctx.from && ctx.from.id ? String(ctx.from.id) : null;
+  if (userKey) userLanguages[userKey] = 'am';
+  await ctx.answerCbQuery('አማርኛ ተመርጧል').catch(() => {});
+  await sendMainMenuByLang(ctx, 'am');
+});
+
+bot.action('lang_en', async (ctx) => {
+  const userKey = ctx.from && ctx.from.id ? String(ctx.from.id) : null;
+  if (userKey) userLanguages[userKey] = 'en';
+  await ctx.answerCbQuery('English selected').catch(() => {});
+  await sendMainMenuByLang(ctx, 'en');
+});
+
+bot.action('how_it_works_am', async (ctx) => {
   await ctx.answerCbQuery().catch(() => {});
   await ctx.reply(
     `📌 *የአቆራረጥ ሂደት:*\n\n` +
     `1️⃣ ወደ *Raffle App* ገብተው ክፍት (Available) የሆኑ የእጣ ቁጥሮችን ይምረጡ።\n` +
     `2️⃣ ስምዎን፣ ስልክ ቁጥርዎን እና የከፈሉበትን *Transaction ID* ያስገቡ።\n` +
     `3️⃣ ክፍያው ሲረጋገጥ ዕጣዎ *Approve* ተደርጎ ወዲያውኑ ይመዘገባል።`,
+    { parse_mode: 'Markdown' }
+  );
+});
+
+bot.action('how_it_works_en', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {});
+  await ctx.reply(
+    `📌 *How it works:*\n\n` +
+    `1️⃣ Open the *Raffle App* and select available ticket numbers.\n` +
+    `2️⃣ Enter your name, phone number, and payment *Transaction ID*.\n` +
+    `3️⃣ Once verified and approved, your ticket is confirmed!`,
     { parse_mode: 'Markdown' }
   );
 });
