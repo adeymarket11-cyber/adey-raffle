@@ -155,6 +155,7 @@
     .account-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .provider-logo-box { width: 48px; height: 48px; border-radius: 10px; background: #ffffff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .provider-logo-img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+    .provider-fallback-svg { width: 42px; height: 42px; display: none; }
     .account-meta { line-height: 1.35; }
     .account-provider { font-size: 13px; font-weight: bold; color: #0f172a; }
     .account-number { font-size: 14px; font-weight: bold; color: #0f766e; letter-spacing: 0.3px; }
@@ -328,6 +329,16 @@
       <path d="M30,0 L30,36 M0,18 L60,18" stroke="#FFFFFF" stroke-width="10"/>
       <path d="M30,0 L30,36 M0,18 L60,18" stroke="#C8102E" stroke-width="6"/>
     </symbol>
+    <symbol id="logo-telebirr" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="10" fill="#0091DA"/>
+      <path d="M12 16 H36 V21 H26.5 V35 H21.5 V21 H12 Z" fill="#FFFFFF"/>
+      <path d="M30 25 C34.5 25 37 27.5 37 31.5 C37 34.5 34.8 36.5 31.5 36.5" fill="none" stroke="#8CC63F" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="logo-cbe" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="10" fill="#6D1E7A"/>
+      <circle cx="24" cy="24" r="13" fill="none" stroke="#F4B41A" stroke-width="3"/>
+      <path d="M29 17.5 C26.5 15.5 22 15.5 19.5 18 C17 20.5 17 27.5 19.5 30 C22 32.5 26.5 32.5 29 30.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
     <symbol id="logo-telegram-premium" viewBox="0 0 24 24">
       <path fill="#FFFFFF" d="M21.2 4.3c.3-.1.6.1.5.5l-3 14.2c-.1.4-.5.6-.9.4l-4.2-3.1-2 1.9c-.2.2-.5.3-.8.2l.3-4.3 7.8-7.1c.3-.3-.1-.5-.4-.2L8.5 12.6l-4.2-1.3c-.4-.1-.4-.7 0-.9L21.2 4.3z"/>
     </symbol>
@@ -445,7 +456,8 @@
           <div class="account-card">
             <div class="account-left">
               <div class="provider-logo-box" id="telebirrLogoBox">
-                <img class="provider-logo-img" id="telebirrLogoImg" src="/images/telebirr-logo.png" alt="Telebirr Logo" />
+                <img class="provider-logo-img" id="telebirrLogoImg" src="/images/telebirr-logo.png" alt="Telebirr Logo" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+                <svg class="provider-fallback-svg" style="display:block;" aria-hidden="true"><use href="#logo-telebirr"></use></svg>
               </div>
               <div class="account-meta">
                 <div class="account-provider" id="telebirrName">Telebirr</div>
@@ -459,7 +471,8 @@
           <div class="account-card">
             <div class="account-left">
               <div class="provider-logo-box" id="cbeLogoBox">
-                <img class="provider-logo-img" id="cbeLogoImg" src="/images/cbe-logo.png" alt="CBE Birr Logo" />
+                <img class="provider-logo-img" id="cbeLogoImg" src="/images/cbe-logo.png" alt="CBE Birr Logo" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+                <svg class="provider-fallback-svg" style="display:block;" aria-hidden="true"><use href="#logo-cbe"></use></svg>
               </div>
               <div class="account-meta">
                 <div class="account-provider" id="cbeName">CBE Birr</div>
