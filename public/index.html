@@ -155,7 +155,6 @@
     .account-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .provider-logo-box { width: 48px; height: 48px; border-radius: 10px; background: #ffffff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .provider-logo-img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
-    .provider-fallback-svg { width: 42px; height: 42px; display: none; }
     .account-meta { line-height: 1.35; }
     .account-provider { font-size: 13px; font-weight: bold; color: #0f172a; }
     .account-number { font-size: 14px; font-weight: bold; color: #0f766e; letter-spacing: 0.3px; }
@@ -329,16 +328,6 @@
       <path d="M30,0 L30,36 M0,18 L60,18" stroke="#FFFFFF" stroke-width="10"/>
       <path d="M30,0 L30,36 M0,18 L60,18" stroke="#C8102E" stroke-width="6"/>
     </symbol>
-    <symbol id="logo-telebirr" viewBox="0 0 48 48">
-      <rect width="48" height="48" rx="10" fill="#0091DA"/>
-      <path d="M12 16 H36 V21 H26.5 V35 H21.5 V21 H12 Z" fill="#FFFFFF"/>
-      <path d="M30 25 C34.5 25 37 27.5 37 31.5 C37 34.5 34.8 36.5 31.5 36.5" fill="none" stroke="#8CC63F" stroke-width="3" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="logo-cbe" viewBox="0 0 48 48">
-      <rect width="48" height="48" rx="10" fill="#6D1E7A"/>
-      <circle cx="24" cy="24" r="13" fill="none" stroke="#F4B41A" stroke-width="3"/>
-      <path d="M29 17.5 C26.5 15.5 22 15.5 19.5 18 C17 20.5 17 27.5 19.5 30 C22 32.5 26.5 32.5 29 30.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-    </symbol>
     <symbol id="logo-telegram-premium" viewBox="0 0 24 24">
       <path fill="#FFFFFF" d="M21.2 4.3c.3-.1.6.1.5.5l-3 14.2c-.1.4-.5.6-.9.4l-4.2-3.1-2 1.9c-.2.2-.5.3-.8.2l.3-4.3 7.8-7.1c.3-.3-.1-.5-.4-.2L8.5 12.6l-4.2-1.3c-.4-.1-.4-.7 0-.9L21.2 4.3z"/>
     </symbol>
@@ -456,8 +445,7 @@
           <div class="account-card">
             <div class="account-left">
               <div class="provider-logo-box" id="telebirrLogoBox">
-                <img class="provider-logo-img" id="telebirrLogoImg" src="/images/telebirr-logo.png" alt="Telebirr Logo" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
-                <svg class="provider-fallback-svg" style="display:block;" aria-hidden="true"><use href="#logo-telebirr"></use></svg>
+                <img class="provider-logo-img" id="telebirrLogoImg" src="/images/telebirr-logo.png" alt="Telebirr Logo" />
               </div>
               <div class="account-meta">
                 <div class="account-provider" id="telebirrName">Telebirr</div>
@@ -471,8 +459,7 @@
           <div class="account-card">
             <div class="account-left">
               <div class="provider-logo-box" id="cbeLogoBox">
-                <img class="provider-logo-img" id="cbeLogoImg" src="/images/cbe-logo.png" alt="CBE Birr Logo" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
-                <svg class="provider-fallback-svg" style="display:block;" aria-hidden="true"><use href="#logo-cbe"></use></svg>
+                <img class="provider-logo-img" id="cbeLogoImg" src="/images/cbe-logo.png" alt="CBE Birr Logo" />
               </div>
               <div class="account-meta">
                 <div class="account-provider" id="cbeName">CBE Birr</div>
@@ -725,60 +712,181 @@
       renderActivePhoto();
     }
 
-    function renderWinnerBanner() {
+    function updateWinnerBanner() {
       const banner = document.getElementById('winnerBanner');
-      const titleEl = document.getElementById('winnerTitle');
-      const detailsEl = document.getElementById('winnerDetails');
-      if (!banner || !titleEl || !detailsEl) return;
+      const details = document.getElementById('winnerDetails');
+      if (!banner || !details) return;
 
-      const t = translations[currentLang];
-      titleEl.textContent = t.winnerTitle;
-
-      if (!latestWinner || !latestWinner.confirmed) {
-        banner.style.display = 'none';
-        detailsEl.textContent = '';
-        return;
-      }
-
-      banner.style.display = 'block';
-      if (currentLang === 'en') {
-        detailsEl.innerHTML =
-          `Item: <strong>${latestWinner.prizeName || prizeName}</strong><br/>` +
-          `Winning Number: <strong>#${latestWinner.number}</strong> — <strong>${latestWinner.buyer || 'N/A'}</strong> (${latestWinner.phone || 'N/A'})`;
+      if (latestWinner && latestWinner.confirmed) {
+        banner.style.display = 'block';
+        if (currentLang === 'en') {
+          details.textContent = `Ticket #${latestWinner.number} — ${latestWinner.buyer} (${latestWinner.prizeName})`;
+        } else {
+          details.textContent = `ቁጥር #${latestWinner.number} — ${latestWinner.buyer} (${latestWinner.prizeName})`;
+        }
       } else {
-        detailsEl.innerHTML =
-          `እቃ: <strong>${latestWinner.prizeName || prizeName}</strong><br/>` +
-          `አሸናፊ ቁጥር: <strong>#${latestWinner.number}</strong> — <strong>${latestWinner.buyer || 'N/A'}</strong> (${latestWinner.phone || 'N/A'})`;
+        banner.style.display = 'none';
       }
     }
 
-    function renderSoldOutState() {
-      const soldOutBanner = document.getElementById('soldOutBanner');
+    function updateSoldOutState() {
+      const t = translations[currentLang];
+      const soldOutCard = document.getElementById('soldOutBanner');
       const soldOutTitle = document.getElementById('soldOutTitle');
       const soldOutSub = document.getElementById('soldOutSub');
       const tapHint = document.getElementById('tapHint');
-      const t = translations[currentLang];
 
       if (soldOutTitle) soldOutTitle.textContent = t.soldOutTitle;
       if (soldOutSub) soldOutSub.textContent = t.soldOutSub;
 
-      const isSoldOut = Boolean(isPostActive && currentAvailableCount <= 0);
-      if (soldOutBanner) {
-        soldOutBanner.style.display = isSoldOut ? 'flex' : 'none';
+      const isSoldOut = isPostActive && latestTicketsList.length > 0 && currentAvailableCount === 0;
+      if (soldOutCard) {
+        soldOutCard.style.display = isSoldOut ? 'flex' : 'none';
       }
-      if (tapHint) {
-        tapHint.classList.remove('waiting', 'soldout');
-        if (!isPostActive) {
-          tapHint.classList.add('waiting');
-          tapHint.textContent = t.waitingTapHint;
-        } else if (isSoldOut) {
-          tapHint.classList.add('soldout');
-          tapHint.textContent = t.soldOutTapHint;
-        } else {
-          tapHint.textContent = t.tapHint;
-        }
+      if (tapHint && isSoldOut) {
+        tapHint.textContent = t.soldOutTapHint;
+        tapHint.classList.remove('waiting');
+        tapHint.classList.add('soldout');
+      } else if (tapHint) {
+        tapHint.classList.remove('soldout');
       }
     }
+
+    function renderWaitingSpinner(statusMsg, customText) {
+      const t = translations[currentLang];
+      const titleText = customText || t.waitingMsg;
+      statusMsg.innerHTML = `
+        <div class="fun-waiting-card">
+          <div class="spinner-stage" aria-hidden="true">
+            <div class="raffle-spinner-ring"></div>
+            <div class="raffle-spinner-core">🎟️</div>
+          </div>
+          <div class="fun-waiting-title">${titleText}</div>
+          <div class="fun-waiting-sub">${t.waitingSub}</div>
+        </div>
+      `;
+    }
+
+    function renderStatusBadge(statusMsg, state) {
+      const t = translations[currentLang];
+      if (state === 'approved') {
+        statusMsg.innerHTML = `
+          <div class="status-badge-card approved">
+            <svg class="status-badge-logo"><use href="#logo-approved"></use></svg>
+            <div class="status-badge-text">
+              <div class="status-badge-title">${t.approvedTitle}</div>
+              <div class="status-badge-sub">${t.approvedSub}</div>
+            </div>
+          </div>
+        `;
+      } else if (state === 'rejected') {
+        statusMsg.innerHTML = `
+          <div class="status-badge-card rejected">
+            <svg class="status-badge-logo"><use href="#logo-rejected"></use></svg>
+            <div class="status-badge-text">
+              <div class="status-badge-title">${t.rejectedTitle}</div>
+              <div class="status-badge-sub">${t.rejectedSub}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function updateConfigDisplays() {
+      const t = translations[currentLang];
+      document.getElementById('prizeName').textContent = `🛋️ ${prizeName}`;
+      document.getElementById('totalTicketsText').textContent = `${t.totalTicketsPrefix} ${totalTickets}`;
+      document.getElementById('ticketPriceBadge').textContent = `${t.ticketPricePrefix} ${ticketPrice.toLocaleString()} ${t.currencySuffix}`;
+      renderActivePhoto();
+
+      const tapHint = document.getElementById('tapHint');
+      const waitNotice = document.getElementById('waitForPostNotice');
+      if (!isPostActive) {
+        if (tapHint) {
+          tapHint.textContent = t.waitingTapHint;
+          tapHint.classList.add('waiting');
+          tapHint.classList.remove('soldout');
+        }
+        if (waitNotice) {
+          waitNotice.textContent = t.waitForPostMsg;
+          waitNotice.style.display = 'block';
+        }
+        const numbersActive = document.getElementById('numbersSection').classList.contains('active');
+        const paymentActive = document.getElementById('paymentSection').classList.contains('active');
+        if (numbersActive || paymentActive) {
+          showSection('prize');
+          if (waitNotice) waitNotice.style.display = 'block';
+        }
+      } else {
+        if (tapHint) {
+          tapHint.textContent = t.tapHint;
+          tapHint.classList.remove('waiting');
+        }
+        if (waitNotice) {
+          waitNotice.style.display = 'none';
+        }
+      }
+      updateSoldOutState();
+    }
+
+    function handlePrizeTap() {
+      const t = translations[currentLang];
+      const waitNotice = document.getElementById('waitForPostNotice');
+      if (!isPostActive) {
+        if (waitNotice) {
+          waitNotice.textContent = t.waitForPostMsg;
+          waitNotice.style.display = 'block';
+        }
+        return;
+      }
+      if (waitNotice) waitNotice.style.display = 'none';
+      openNumbersSection();
+    }
+
+    function formatAmount() {
+      const t = translations[currentLang];
+      const total = selectedNumbers.length * ticketPrice;
+      return `${total.toLocaleString()} ${t.currencySuffix}`;
+    }
+
+    function updateAmountDisplays() {
+      const formatted = formatAmount();
+      document.getElementById('totalAmountText').textContent = formatted;
+      document.getElementById('paymentTotalAmount').textContent = formatted;
+    }
+
+    function setupLogoFallback(imgId, basePath, fallbackText, fallbackColor) {
+      const img = document.getElementById(imgId);
+      if (!img) return;
+      const candidates = [
+        basePath + '.png',
+        basePath + '.jpg',
+        basePath + '.jpeg',
+        basePath + '.webp'
+      ];
+      let idx = 0;
+      img.addEventListener('error', function () {
+        idx += 1;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else {
+          img.style.display = 'none';
+          img.parentElement.innerHTML = `<span style="font-size:11px;font-weight:bold;color:${fallbackColor};">${fallbackText}</span>`;
+        }
+      });
+    }
+
+    setupLogoFallback('telebirrLogoImg', '/images/telebirr-logo', 'TB', '#0072BC');
+    setupLogoFallback('cbeLogoImg', '/images/cbe-logo', 'CBE', '#5E17EB');
+
+    document.getElementById('prizeImg').addEventListener('error', function () {
+      const t = translations[currentLang];
+      this.style.display = 'none';
+      const fallback = document.createElement('div');
+      fallback.style.cssText = 'font-size:20px;font-weight:bold;color:#0f172a;padding:16px;text-align:center;';
+      fallback.textContent = t.prizeFallback;
+      this.parentElement.appendChild(fallback);
+    });
 
     function applyLanguage(lang) {
       currentLang = lang === 'en' ? 'en' : 'am';
@@ -792,19 +900,12 @@
 
       document.getElementById('welcomeTitle').textContent = t.welcomeTitle;
       document.getElementById('welcomeSubtitle').textContent = t.welcomeSubtitle;
-
-      const imgEl = document.getElementById('prizeImg');
-      if (imgEl) imgEl.alt = t.prizeAlt;
-      renderActivePhoto();
-
-      document.getElementById('prizeName').textContent = prizeName || t.prizeFallback;
-      document.getElementById('totalTicketsText').textContent = `${t.totalTicketsPrefix} ${totalTickets}`;
-      document.getElementById('ticketPriceBadge').textContent = `${t.ticketPricePrefix} ${ticketPrice} ${t.currencySuffix}`;
+      document.getElementById('winnerTitle').textContent = t.winnerTitle;
+      const img = document.getElementById('prizeImg');
+      if (img) img.alt = t.prizeAlt;
       document.getElementById('bookedLabel').textContent = t.bookedLabel;
       document.getElementById('pendingLabel').textContent = t.pendingLabel;
       document.getElementById('availableLabel').textContent = t.availableLabel;
-      document.getElementById('waitForPostNotice').textContent = t.waitForPostMsg;
-      renderSoldOutState();
 
       document.getElementById('numbersTitle').textContent = t.numbersTitle;
       document.getElementById('backToPrizeBtn').textContent = t.backToPrizeBtn;
@@ -812,6 +913,7 @@
       document.getElementById('ticketSearchInput').placeholder = t.searchPlaceholder;
       document.getElementById('randomPickBtn').textContent = t.randomPickBtn;
       document.getElementById('selectedNumsPrefix').textContent = t.selectedNumsPrefix;
+      document.getElementById('selectedList').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : t.noneSelected;
       document.getElementById('totalAmountPrefix').textContent = t.totalAmountPrefix;
       document.getElementById('toPaymentBtn').textContent = t.toPaymentBtn;
 
@@ -822,11 +924,14 @@
       document.getElementById('cbeName').textContent = t.cbeName;
       document.getElementById('holderPrefix1').textContent = t.holderPrefix;
       document.getElementById('holderPrefix2').textContent = t.holderPrefix;
-      document.getElementById('copyTelebirrBtn').textContent = t.copyBtn;
-      document.getElementById('copyCbeBtn').textContent = t.copyBtn;
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        if (!btn.classList.contains('copied')) btn.textContent = t.copyBtn;
+      });
       document.getElementById('paymentNumsPrefix').textContent = t.paymentNumsPrefix;
+      document.getElementById('paymentSelectedNums').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : '-';
       document.getElementById('paymentAmountPrefix').textContent = t.paymentAmountPrefix;
       document.getElementById('txShopNote').innerHTML = t.txShopNote;
+
       document.getElementById('nameLabel').textContent = t.nameLabel;
       document.getElementById('name').placeholder = t.namePlaceholder;
       document.getElementById('phoneLabel').textContent = t.phoneLabel;
@@ -835,19 +940,15 @@
       document.getElementById('transactionId').placeholder = t.txPlaceholder;
       document.getElementById('submitBtn').textContent = t.submitBtn;
 
-      updateSelectedDisplay();
-      renderWinnerBanner();
-      if (latestTicketsList.length) {
-        renderTicketsGrid();
-      }
+      updateConfigDisplays();
+      updateAmountDisplays();
+      updateWinnerBanner();
     }
 
     function selectInitialLanguage(lang) {
       applyLanguage(lang);
       document.getElementById('langGate').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
-      openPrizeSection();
-      loadTickets();
     }
 
     function openLanguageGate() {
@@ -855,206 +956,153 @@
       document.getElementById('langGate').style.display = 'block';
     }
 
-    function showSection(sectionId) {
-      document.getElementById('prizeCard').style.display = sectionId === 'prize' ? 'block' : 'none';
-      document.getElementById('numbersSection').classList.toggle('active', sectionId === 'numbers');
-      document.getElementById('paymentSection').classList.toggle('active', sectionId === 'payment');
+    function showSection(sectionName) {
+      document.getElementById('prizeCard').style.display = sectionName === 'prize' ? 'block' : 'none';
+      document.getElementById('numbersSection').classList.toggle('active', sectionName === 'numbers');
+      document.getElementById('paymentSection').classList.toggle('active', sectionName === 'payment');
     }
 
     function openPrizeSection() {
       showSection('prize');
     }
 
-    function applyPostStateUI() {
-      const waitNotice = document.getElementById('waitForPostNotice');
-      const toPaymentBtn = document.getElementById('toPaymentBtn');
-      const submitBtn = document.getElementById('submitBtn');
-
-      if (!isPostActive) {
-        if (waitNotice) waitNotice.style.display = 'block';
-        if (toPaymentBtn) toPaymentBtn.disabled = true;
-        if (submitBtn) submitBtn.disabled = true;
-      } else {
-        if (waitNotice) waitNotice.style.display = 'none';
-        if (submitBtn) submitBtn.disabled = false;
-        updateSelectedDisplay();
-      }
-      renderSoldOutState();
-    }
-
-    function handlePrizeTap() {
-      if (!isPostActive) {
-        applyPostStateUI();
-        return;
-      }
-      openNumbersSection();
-    }
-
     function openNumbersSection() {
       if (!isPostActive) {
-        applyPostStateUI();
+        updateConfigDisplays();
         return;
       }
       showSection('numbers');
-      renderTicketsGrid();
+      loadTickets();
     }
 
     function openPaymentSection() {
       if (!isPostActive) {
-        applyPostStateUI();
+        updateConfigDisplays();
         return;
       }
-      if (!selectedNumbers.length) return;
+      const t = translations[currentLang];
+      if (!selectedNumbers.length) {
+        alert(t.selectNumberError);
+        return;
+      }
+      resetSubmitForNewSelection();
+      document.getElementById('paymentSelectedNums').textContent = selectedNumbers.join(', ');
+      updateAmountDisplays();
       showSection('payment');
-      updateSelectedDisplay();
     }
 
-    function copyAccountNumber(accNumber, btnId) {
+    function copyAccountNumber(accountNumber, btnId) {
       const t = translations[currentLang];
       const btn = document.getElementById(btnId);
-
-      const onSuccess = () => {
+      const showCopied = () => {
         if (!btn) return;
-        const prevText = btn.textContent;
         btn.textContent = t.copiedBtn;
         btn.classList.add('copied');
         setTimeout(() => {
-          btn.textContent = prevText || t.copyBtn;
+          btn.textContent = t.copyBtn;
           btn.classList.remove('copied');
         }, 1500);
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(accNumber).then(onSuccess).catch(() => {
-          fallbackCopy(accNumber);
-          onSuccess();
+        navigator.clipboard.writeText(accountNumber).then(showCopied).catch(() => {
+          fallbackCopy(accountNumber, showCopied);
         });
       } else {
-        fallbackCopy(accNumber);
-        onSuccess();
+        fallbackCopy(accountNumber, showCopied);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(text, cb) {
       const temp = document.createElement('textarea');
       temp.value = text;
       document.body.appendChild(temp);
       temp.select();
-      try {
-        document.execCommand('copy');
-      } catch (e) {}
+      try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(temp);
-    }
-
-    function updateSelectedDisplay() {
-      const t = translations[currentLang];
-      const sorted = [...selectedNumbers].sort((a, b) => a - b);
-      const totalAmount = sorted.length * ticketPrice;
-      const formattedAmount = `${totalAmount.toLocaleString()} ${t.currencySuffix}`;
-
-      document.getElementById('selectedList').textContent = sorted.length ? sorted.join(', ') : t.noneSelected;
-      document.getElementById('totalAmountText').textContent = formattedAmount;
-      document.getElementById('paymentSelectedNums').textContent = sorted.length ? sorted.join(', ') : t.noneSelected;
-      document.getElementById('paymentTotalAmount').textContent = formattedAmount;
-      document.getElementById('toPaymentBtn').disabled = !isPostActive || sorted.length === 0;
-    }
-
-    function toggleNumber(num) {
-      if (!isPostActive) {
-        applyPostStateUI();
-        return;
-      }
-      resetSubmitForNewSelection();
-      if (selectedNumbers.includes(num)) {
-        selectedNumbers = selectedNumbers.filter((n) => n !== num);
-      } else {
-        selectedNumbers.push(num);
-      }
-      saveSelection(selectedNumbers);
-      renderTicketsGrid();
-      updateSelectedDisplay();
-    }
-
-    function pickRandomTickets(count) {
-      if (!isPostActive) {
-        applyPostStateUI();
-        return;
-      }
-      const availableNums = latestTicketsList
-        .filter((t) => t.status === 'available')
-        .map((t) => Number(t.number));
-
-      if (!availableNums.length) return;
-
-      const shuffled = [...availableNums].sort(() => Math.random() - 0.5);
-      selectedNumbers = shuffled.slice(0, Math.min(count, shuffled.length));
-      saveSelection(selectedNumbers);
-      resetSubmitForNewSelection();
-      renderTicketsGrid();
-      updateSelectedDisplay();
+      if (cb) cb();
     }
 
     function renderTicketsGrid() {
       const t = translations[currentLang];
-      const searchEl = document.getElementById('ticketSearchInput');
-      const query = searchEl ? searchEl.value.trim() : '';
       const grid = document.getElementById('grid');
+      const searchRaw = (document.getElementById('ticketSearchInput').value || '').trim();
       grid.innerHTML = '';
 
-      const filtered = query
-        ? latestTicketsList.filter((item) => String(item.number).includes(query))
-        : latestTicketsList;
+      const filtered = latestTicketsList.filter((ticket) => {
+        if (!searchRaw) return true;
+        return String(ticket.number).includes(searchRaw);
+      });
 
-      filtered.forEach((item) => {
+      filtered.forEach((ticket) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ticket';
-        btn.textContent = item.number;
+        btn.textContent = ticket.number;
 
-        if (item.status === 'booked') {
+        if (ticket.status === 'booked') {
           btn.classList.add('booked');
           btn.disabled = true;
-          btn.title = currentLang === 'en' ? 'Booked' : 'የተያዘ';
-        } else if (item.status === 'pending') {
+        } else if (ticket.status === 'pending') {
           btn.classList.add('pending');
           btn.disabled = true;
-          btn.title = currentLang === 'en' ? 'Pending' : 'በመጠባበቅ ላይ';
         } else {
-          if (selectedNumbers.includes(item.number)) {
+          if (selectedNumbers.includes(ticket.number)) {
             btn.classList.add('selected');
           }
-          btn.onclick = () => toggleNumber(item.number);
+          btn.onclick = () => toggleNumber(ticket.number);
         }
-
         grid.appendChild(btn);
       });
+
+      document.getElementById('selectedList').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : t.noneSelected;
+      document.getElementById('paymentSelectedNums').textContent = selectedNumbers.length ? selectedNumbers.join(', ') : '-';
+      updateAmountDisplays();
+      document.getElementById('toPaymentBtn').disabled = selectedNumbers.length === 0 || !isPostActive;
+    }
+
+    function pickRandomTickets(count) {
+      if (!isPostActive) return;
+      const availableNums = latestTicketsList
+        .filter((item) => item.status === 'available')
+        .map((item) => item.number);
+
+      selectedNumbers = [];
+      const pool = [...availableNums];
+      const picks = Math.min(count, pool.length);
+      for (let i = 0; i < picks; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        selectedNumbers.push(pool[idx]);
+        pool.splice(idx, 1);
+      }
+      selectedNumbers.sort((a, b) => a - b);
+      saveSelection(selectedNumbers);
+      resetSubmitForNewSelection();
+      renderTicketsGrid();
     }
 
     async function loadTickets() {
       try {
-        const res = await fetch('/api/tickets', { cache: 'no-store' });
+        const res = await fetch('/api/tickets');
         const data = await res.json();
-        const t = translations[currentLang];
-        latestWinner = data.winner || null;
-        renderWinnerBanner();
 
         if (data.config) {
-          prizeName = data.config.prizeName || t.prizeFallback;
-          const imgs = Array.isArray(data.config.prizeImages) && data.config.prizeImages.length
-            ? data.config.prizeImages.filter(Boolean)
-            : (data.config.prizeImage ? [data.config.prizeImage] : [DEFAULT_IMG]);
-          prizeImages = imgs.slice(0, 3);
-          if (currentPhotoIndex >= prizeImages.length) currentPhotoIndex = 0;
-
-          ticketPrice = Number(data.config.ticketPrice) || 100;
-          totalTickets = Number(data.config.totalTickets) || 100;
+          prizeName = data.config.prizeName || prizeName;
+          ticketPrice = Number(data.config.ticketPrice) || ticketPrice;
+          totalTickets = Number(data.config.totalTickets) || totalTickets;
           isPostActive = typeof data.config.isPostActive === 'boolean' ? data.config.isPostActive : true;
-
-          document.getElementById('prizeName').textContent = prizeName;
-          document.getElementById('totalTicketsText').textContent = `${t.totalTicketsPrefix} ${totalTickets}`;
-          document.getElementById('ticketPriceBadge').textContent = `${t.ticketPricePrefix} ${ticketPrice} ${t.currencySuffix}`;
-          renderActivePhoto();
+          const imgs = Array.isArray(data.config.prizeImages) && data.config.prizeImages.length
+            ? data.config.prizeImages
+            : (data.config.prizeImage ? [data.config.prizeImage] : [DEFAULT_IMG]);
+          if (JSON.stringify(imgs) !== JSON.stringify(prizeImages)) {
+            prizeImages = imgs;
+            currentPhotoIndex = 0;
+          }
+          updateConfigDisplays();
         }
+
+        latestWinner = data.winner || null;
+        updateWinnerBanner();
 
         const list = Array.isArray(data.tickets) ? data.tickets : [];
         latestTicketsList = list;
@@ -1067,102 +1115,82 @@
         document.getElementById('pendingCount').textContent = pending;
         document.getElementById('availableCount').textContent = available;
 
-        const unavailableSet = new Set(
-          list.filter((x) => x.status !== 'available').map((x) => Number(x.number))
-        );
-        const filteredSelection = selectedNumbers.filter((n) => !unavailableSet.has(n));
-        if (filteredSelection.length !== selectedNumbers.length) {
-          selectedNumbers = filteredSelection;
+        updateSoldOutState();
+
+        if (list.length > 0) {
+          selectedNumbers = selectedNumbers.filter((num) => {
+            const found = list.find((item) => item.number === num);
+            return found && found.status === 'available';
+          });
           saveSelection(selectedNumbers);
         }
 
         renderTicketsGrid();
-        updateSelectedDisplay();
-        applyPostStateUI();
       } catch (err) {
         console.error('Failed to load tickets:', err);
       }
     }
 
-    function renderWaitingCard(messageText) {
-      const t = translations[currentLang];
-      const statusMsg = document.getElementById('statusMsg');
-      statusMsg.innerHTML = `
-        <div class="fun-waiting-card">
-          <div class="spinner-stage" aria-hidden="true">
-            <div class="raffle-spinner-ring"></div>
-            <div class="raffle-spinner-core">🎟️</div>
-          </div>
-          <div class="fun-waiting-title">${messageText || t.waitingMsg}</div>
-          <div class="fun-waiting-sub">${t.waitingSub}</div>
-        </div>
-      `;
+    function toggleNumber(num) {
+      if (!isPostActive) return;
+      if (selectedNumbers.includes(num)) {
+        selectedNumbers = selectedNumbers.filter((n) => n !== num);
+      } else {
+        selectedNumbers.push(num);
+        selectedNumbers.sort((a, b) => a - b);
+      }
+      saveSelection(selectedNumbers);
+      resetSubmitForNewSelection();
+      renderTicketsGrid();
     }
 
-    function renderFinalStatusBadge(type, numbersText) {
-      const t = translations[currentLang];
-      const statusMsg = document.getElementById('statusMsg');
-      const isApproved = type === 'approved';
-      const symbolId = isApproved ? '#logo-approved' : '#logo-rejected';
-      const badgeClass = isApproved ? 'status-badge-card approved' : 'status-badge-card rejected';
-      const title = isApproved ? t.approvedTitle : t.rejectedTitle;
-      const sub = `${t.approvedSub.split(' ')[0] ? t.selectedNumsPrefix : ''} ${numbersText} — ${isApproved ? t.approvedSub : t.rejectedSub}`;
-
-      statusMsg.innerHTML = `
-        <div class="${badgeClass}">
-          <svg class="status-badge-logo" aria-hidden="true"><use href="${symbolId}"></use></svg>
-          <div class="status-badge-text">
-            <div class="status-badge-title">${title}</div>
-            <div class="status-badge-sub">${sub}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function startBookingPolling(bookingId, submittedNumbers) {
+    function startStatusPolling(bookingId) {
       if (pollTimer) clearInterval(pollTimer);
-      const numsLabel = submittedNumbers.join(', ');
+      const statusMsg = document.getElementById('statusMsg');
+      const submitBtn = document.getElementById('submitBtn');
 
       pollTimer = setInterval(async () => {
         try {
-          const res = await fetch(`/api/booking-status/${bookingId}`, { cache: 'no-store' });
+          const res = await fetch('/api/booking-status/' + bookingId);
           if (!res.ok) return;
-          const booking = await res.json();
+          const data = await res.json();
 
-          if (booking.status === 'approved') {
+          if (data.status === 'approved') {
             clearInterval(pollTimer);
-            pollTimer = null;
+            renderStatusBadge(statusMsg, 'approved');
             selectedNumbers = [];
-            saveSelection(selectedNumbers);
-            renderFinalStatusBadge('approved', numsLabel);
+            saveSelection([]);
+            document.getElementById('transactionId').value = '';
+            if (submitBtn) submitBtn.disabled = false;
             loadTickets();
-          } else if (booking.status === 'rejected') {
+          } else if (data.status === 'rejected') {
             clearInterval(pollTimer);
-            pollTimer = null;
+            renderStatusBadge(statusMsg, 'rejected');
             selectedNumbers = [];
-            saveSelection(selectedNumbers);
-            renderFinalStatusBadge('rejected', numsLabel);
+            saveSelection([]);
+            if (submitBtn) submitBtn.disabled = false;
             loadTickets();
           }
-        } catch (err) {
-          console.error('Polling error:', err);
+        } catch (e) {
+          console.error('Polling error:', e);
         }
-      }, 2500);
+      }, 2000);
     }
 
     document.getElementById('submitBtn').addEventListener('click', async () => {
       const t = translations[currentLang];
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const transactionId = document.getElementById('transactionId').value.trim();
       const statusMsg = document.getElementById('statusMsg');
       const submitBtn = document.getElementById('submitBtn');
 
       if (!isPostActive) {
-        applyPostStateUI();
+        updateConfigDisplays();
+        statusMsg.style.color = '#b45309';
+        statusMsg.textContent = t.waitForPostMsg;
         return;
       }
-
-      const name = document.getElementById('name').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const transactionId = document.getElementById('transactionId').value.trim();
 
       if (!selectedNumbers.length) {
         statusMsg.style.color = '#dc2626';
@@ -1176,27 +1204,27 @@
         return;
       }
 
-      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-      const submittedNumbers = [...selectedNumbers];
+      const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+
       submitBtn.disabled = true;
-      renderWaitingCard(t.waitingMsg);
+      renderWaitingSpinner(statusMsg, t.waitingMsg);
 
       try {
         const res = await fetch('/api/book', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            numbers: submittedNumbers,
+            numbers: selectedNumbers,
             name,
             phone,
             transactionId,
             telegramUserId: tgUser ? tgUser.id : null,
-            telegramUsername: tgUser && tgUser.username ? tgUser.username : null
+            telegramUsername: tgUser ? tgUser.username : null
           })
         });
-
         const data = await res.json();
-        if (!res.ok || !data.success) {
+
+        if (!res.ok) {
           statusMsg.style.color = '#dc2626';
           statusMsg.textContent = data.error || t.genericError;
           submitBtn.disabled = false;
@@ -1204,9 +1232,8 @@
           return;
         }
 
-        renderWaitingCard(data.message || t.waitingMsg);
-        loadTickets();
-        startBookingPolling(data.bookingId, submittedNumbers);
+        renderWaitingSpinner(statusMsg, data.message || t.waitingMsg);
+        startStatusPolling(data.bookingId);
       } catch (err) {
         statusMsg.style.color = '#dc2626';
         statusMsg.textContent = t.networkError;
@@ -1214,11 +1241,8 @@
       }
     });
 
-    setInterval(() => {
-      if (document.getElementById('mainApp').style.display === 'block') {
-        loadTickets();
-      }
-    }, 5000);
+    loadTickets();
+    setInterval(loadTickets, 5000);
   </script>
 </body>
 </html>
