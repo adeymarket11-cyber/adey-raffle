@@ -501,7 +501,7 @@ async function sendMainMenuByLang(ctx, lang) {
       [Markup.button.webApp('🎟️ Buy Ticket (Raffle App)', MINI_APP_URL)],
       [
         Markup.button.callback('📌 How it works?', 'how_it_works_en'),
-        Markup.button.url('📞 እርዳታ', 'https://t.me/adey_shop')
+        Markup.button.url('📞 Contact Support', 'https://t.me/adey_shop')
       ]
     ]);
 
