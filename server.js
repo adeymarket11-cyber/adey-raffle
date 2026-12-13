@@ -12,7 +12,12 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const DEFAULT_MINI_APP_URL = 'https://symposium-comments-enquiries-listprice.trycloudflare.com';
-const MINI_APP_URL = (process.env.WEBAPP_URL || process.env.MINI_APP_URL || DEFAULT_MINI_APP_URL).trim();
+const MINI_APP_URL = (
+  process.env.MINI_APP_URL ||
+  process.env.WEBAPP_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  DEFAULT_MINI_APP_URL
+).trim();
 
 const agent = new https.Agent({
   keepAlive: true,
@@ -450,30 +455,65 @@ bot.action(/^reject_(\d+)_([\d-]+)_([^_]+)$/, async (ctx) => {
   await handleRejectBooking(ctx, bookingId, nums, buyerTgId);
 });
 
-bot.command('start', async (ctx) => {
+async function sendStartMenu(ctx) {
+  const firstName = ctx.from && ctx.from.first_name ? ctx.from.first_name : 'ወዳጃችን';
+  const currentPrize = raffleConfig.isPostActive ? raffleConfig.prizeName : DEFAULT_PRIZE_NAME;
+  const priceText = `${raffleConfig.ticketPrice.toLocaleString()} ብር`;
+
   const welcomeMessage =
-    `🎉 *እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ!*\n\n` +
-    `📌 *ይህ ቦት ምን ይሰራል?*\n` +
-    `የቤት እቃዎችን በግልጽ በእጣ ቲኬት ለማቅረብ የተዘጋጀ ሲስተም ነው። በውስጡ የተለጠፉ እቃዎችን ማየት፣ የቲኬት ዋጋን መመልከት፣ የሚፈልጉትን የእጣ ቁጥር መምረጥ እና የክፍያ ማረጋገጫዎን በቀጥታ መላክ ይችላሉ።\n\n` +
-    `👉 *ወደ App እንዴት ይገባል?*\n` +
-    `ከታች ያለውን *«🎟️ ወደ Raffle App ግባ»* የሚለውን ቁልፍ ይጫኑ (ወይም በመልዕክት ማስገቢያው አጠገብ ያለውን *Raffle* ቁልፍ ይንኩ)። App-ው ሲከፈት እቃውን መርጠው የእጣ ቁጥር ያስገቡ።`;
+    `🛋️ *እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ፣ ${firstName}!*\n\n` +
+    `ዘመናዊ የቤት እቃዎችን በቀላል ዕጣ ለማሸነፍ እድሉን ይጠቀሙ።\n` +
+    `✨ *የአሁኑ እቃ:* ${currentPrize}\n` +
+    `🎟️ *የአንድ ቲኬት ዋጋ:* ${priceText}\n\n` +
+    `*እንዴት እንደሚቆርጡ:*\n` +
+    `1️⃣ *«🎟️ ዕጣ ቁረጥ (Raffle App)»* የሚለውን ቁልፍ ይጫኑ\n` +
+    `2️⃣ የሚፈልጉትን የእጣ ቁጥር ይምረጡ እና ክፍያ ይፈጽሙ\n` +
+    `3️⃣ *Transaction ID* በማስገባት ዕጣዎን ወዲያውኑ ያስመዝግቡ!`;
+
+  const keyboard = Markup.inlineKeyboard([
+    [Markup.button.webApp('🎟️ ዕጣ ቁረጥ (Raffle App)', MINI_APP_URL)],
+    [
+      Markup.button.callback('📌 እንዴት ይሰራል?', 'how_it_works'),
+      Markup.button.callback('📞 እርዳታ / አድራሻ', 'support_info')
+    ]
+  ]);
 
   try {
     await ctx.reply(welcomeMessage, {
       parse_mode: 'Markdown',
-      ...Markup.inlineKeyboard([
-        [Markup.button.webApp('🎟️ ወደ Raffle App ግባ', MINI_APP_URL)]
-      ])
+      ...keyboard
     });
   } catch (err) {
     console.error('Error in /start command:', err.message);
     await ctx.reply(
-      'እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ! እጣ ለመቁረጥ ከታች ያለውን ቁልፍ ይጫኑ።',
-      Markup.inlineKeyboard([
-        [Markup.button.webApp('🎟️ ወደ Raffle App ግባ', MINI_APP_URL)]
-      ])
+      `እንኳን ወደ አደይ የቤት እቃዎች እጣ በደህና መጡ (${priceText}/ቲኬት)! እጣ ለመቁረጥ ከታች ያለውን ቁልፍ ይጫኑ።`,
+      keyboard
     );
   }
+}
+
+bot.command('start', async (ctx) => {
+  await sendStartMenu(ctx);
+});
+
+bot.action('how_it_works', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {});
+  await ctx.reply(
+    `📌 *የአቆራረጥ ሂደት:*\n\n` +
+    `1️⃣ ወደ *Raffle App* ገብተው ክፍት (Available) የሆኑ የእጣ ቁጥሮችን ይምረጡ።\n` +
+    `2️⃣ ስምዎን፣ ስልክ ቁጥርዎን እና የከፈሉበትን *Transaction ID* ያስገቡ።\n` +
+    `3️⃣ ክፍያው ሲረጋገጥ ዕጣዎ *Approve* ተደርጎ ወዲያውኑ ይመዘገባል።`,
+    { parse_mode: 'Markdown' }
+  );
+});
+
+bot.action('support_info', async (ctx) => {
+  await ctx.answerCbQuery().catch(() => {});
+  await ctx.reply(
+    `📞 *እርዳታ እና ማብራሪያ:*\n\n` +
+    `ለክፍያ ማረጋገጫ ወይም ለማንኛውም ጥያቄ ደረሰኝ/መረጃ ካለዎት @adey_shop ያነጋግሩ።`,
+    { parse_mode: 'Markdown' }
+  );
 });
 
 bot.command('stats', async (ctx) => {
