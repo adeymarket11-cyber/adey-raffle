@@ -54,7 +54,10 @@ let raffleConfig = {
 
 let tickets = {};
 let bookings = {};
+let knownUsers = [];
 let adminPostDrafts = {};
+let pendingWinnerNotifications = {};
+let adminEditStates = {};
 let userLanguages = {};
 let lastWinner = null;
 
@@ -67,12 +70,59 @@ function enqueueBooking(taskFn) {
   return run;
 }
 
+function registerUserId(tgId) {
+  if (!tgId) return;
+  const clean = String(tgId).trim();
+  if (!/^\d+$/.test(clean)) return;
+  if (!knownUsers.includes(clean)) {
+    knownUsers.push(clean);
+  }
+}
+
+function getAllKnownUserIds() {
+  const set = new Set(knownUsers.map(String));
+  Object.keys(userLanguages || {}).forEach((id) => {
+    if (/^\d+$/.test(String(id))) set.add(String(id));
+  });
+  Object.values(tickets || {}).forEach((t) => {
+    if (t && t.telegramUserId && /^\d+$/.test(String(t.telegramUserId))) {
+      set.add(String(t.telegramUserId));
+    }
+  });
+  Object.values(bookings || {}).forEach((b) => {
+    if (b && b.telegramUserId && /^\d+$/.test(String(b.telegramUserId))) {
+      set.add(String(b.telegramUserId));
+    }
+  });
+  return [...set];
+}
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function broadcastMessage(userIds, text, extra = {}) {
+  const uniqueIds = [...new Set((userIds || []).map(String).filter((id) => /^\d+$/.test(id)))];
+  let sentCount = 0;
+  for (const userId of uniqueIds) {
+    try {
+      await bot.telegram.sendMessage(userId, text, extra);
+      sentCount += 1;
+    } catch (_) {
+      // ተጠቃሚው ቦቱን ካቆመ ወይም መልዕክት መቀበል ካልቻለ ይዘለላል
+    }
+    await delay(40);
+  }
+  return sentCount;
+}
+
 function saveState() {
   const snapshot = JSON.stringify(
     {
       raffleConfig,
       tickets,
       bookings,
+      knownUsers: getAllKnownUserIds(),
       lastWinner
     },
     null,
@@ -155,6 +205,7 @@ function loadState() {
       return;
     }
     bookings = parsed.bookings && typeof parsed.bookings === 'object' ? parsed.bookings : {};
+    knownUsers = Array.isArray(parsed.knownUsers) ? parsed.knownUsers.map(String) : [];
     lastWinner = parsed.lastWinner || null;
   } catch (err) {
     console.error('Failed to load saved state, rebuilding default:', err.message);
@@ -196,17 +247,7 @@ function getBookedTickets() {
   return Object.values(tickets).filter((t) => t.status === 'booked');
 }
 
-function pickRandomWinner(excludeNumber = null) {
-  const bookedList = getBookedTickets();
-  if (!bookedList.length) return null;
-
-  const candidates =
-    excludeNumber !== null && bookedList.length > 1
-      ? bookedList.filter((t) => t.number !== excludeNumber)
-      : bookedList;
-
-  const idx = crypto.randomInt(0, candidates.length);
-  const chosen = candidates[idx];
+function setCandidateWinnerFromTicket(chosen) {
   lastWinner = {
     number: chosen.number,
     buyer: chosen.buyer || 'N/A',
@@ -220,6 +261,19 @@ function pickRandomWinner(excludeNumber = null) {
   return lastWinner;
 }
 
+function pickRandomWinner(excludeNumber = null) {
+  const bookedList = getBookedTickets();
+  if (!bookedList.length) return null;
+
+  const candidates =
+    excludeNumber !== null && bookedList.length > 1
+      ? bookedList.filter((t) => t.number !== excludeNumber)
+      : bookedList;
+
+  const idx = crypto.randomInt(0, candidates.length);
+  return setCandidateWinnerFromTicket(candidates[idx]);
+}
+
 function formatWinnerMessage(winner) {
   return (
     `🎲 የዕጣ አሸናፊ ተመርጧል!\n\n` +
@@ -227,6 +281,20 @@ function formatWinnerMessage(winner) {
     `🎟️ አሸናፊ ቁጥር: #${winner.number}\n` +
     `👤 ስም: ${winner.buyer}\n` +
     `📞 ስልክ: ${winner.phone}`
+  );
+}
+
+function buildDefaultWinnerDirectMessage(w) {
+  return `🏆 እንኳን ደስ አለዎት! በ "${w.prizeName}" እጣ የመረጡት የእጣ ቁጥር #${w.number} አሸናፊ ሆኗል!`;
+}
+
+function buildDefaultWinnerBroadcastMessage(w) {
+  return (
+    `🏆 የዕጣ አሸናፊ ተመርጧል!\n\n` +
+    `🛋️ እቃ: ${w.prizeName}\n` +
+    `🎟️ አሸናፊ ቁጥር: #${w.number}\n` +
+    `👤 አሸናፊ: ${w.buyer}\n\n` +
+    `በዕጣው ስለተሳተፉ እናመሰግናለን! በቀጣይ እጣም ይሞክሩ።`
   );
 }
 
@@ -270,6 +338,10 @@ app.post('/api/book', async (req, res) => {
     const transactionId = String(req.body.transactionId || '').trim();
     const telegramUserId = req.body.telegramUserId || null;
     const telegramUsername = req.body.telegramUsername || null;
+
+    if (telegramUserId) {
+      registerUserId(telegramUserId);
+    }
 
     if (!selectedNumbers.length) {
       return res.status(400).json({ error: 'እባክዎ ቢያንስ አንድ የእጣ ቁጥር ይምረጡ።' });
@@ -387,6 +459,8 @@ async function handleApproveBooking(ctx, bookingId, fallbackNums = [], fallbackT
     : fallbackNums;
   const buyerTgId = booking && booking.telegramUserId ? booking.telegramUserId : fallbackTgId;
 
+  if (buyerTgId) registerUserId(buyerTgId);
+
   try {
     await enqueueBooking(async () => {
       nums.forEach((num) => {
@@ -427,6 +501,8 @@ async function handleRejectBooking(ctx, bookingId, fallbackNums = [], fallbackTg
     ? booking.numbers
     : fallbackNums;
   const buyerTgId = booking && booking.telegramUserId ? booking.telegramUserId : fallbackTgId;
+
+  if (buyerTgId) registerUserId(buyerTgId);
 
   try {
     await enqueueBooking(async () => {
@@ -565,19 +641,26 @@ async function sendMainMenuByLang(ctx, lang) {
 }
 
 bot.command('start', async (ctx) => {
+  if (ctx.from && ctx.from.id) registerUserId(ctx.from.id);
   await sendLanguagePrompt(ctx);
 });
 
 bot.action('lang_am', async (ctx) => {
   const userKey = ctx.from && ctx.from.id ? String(ctx.from.id) : null;
-  if (userKey) userLanguages[userKey] = 'am';
+  if (userKey) {
+    userLanguages[userKey] = 'am';
+    registerUserId(userKey);
+  }
   await ctx.answerCbQuery('አማርኛ ተመርጧል').catch(() => {});
   await sendMainMenuByLang(ctx, 'am');
 });
 
 bot.action('lang_en', async (ctx) => {
   const userKey = ctx.from && ctx.from.id ? String(ctx.from.id) : null;
-  if (userKey) userLanguages[userKey] = 'en';
+  if (userKey) {
+    userLanguages[userKey] = 'en';
+    registerUserId(userKey);
+  }
   await ctx.answerCbQuery('English selected').catch(() => {});
   await sendMainMenuByLang(ctx, 'en');
 });
@@ -657,6 +740,33 @@ bot.command('draw', async (ctx) => {
   return ctx.reply(formatWinnerMessage(winner), keyboard);
 });
 
+bot.command('setwinner', async (ctx) => {
+  if (!isAdmin(ctx)) return;
+
+  const rawNum = (ctx.message.text || '').replace(/^\/setwinner\s*/i, '').trim();
+  const num = Number(rawNum);
+  if (!rawNum || !Number.isInteger(num) || num <= 0) {
+    return ctx.reply('⚠️ እባክዎ የቲኬት ቁጥር ያስገቡ። ለምሳሌ: `/setwinner 47`', {
+      parse_mode: 'Markdown'
+    });
+  }
+
+  const ticket = tickets[num];
+  if (!ticket || ticket.status !== 'booked') {
+    return ctx.reply(`⚠️ ቁጥር #${num} Approve የተደረገ (booked) አይደለም። /booked ብለው የጸደቁትን ቁጥሮች ይመልከቱ።`);
+  }
+
+  const winner = setCandidateWinnerFromTicket(ticket);
+  const keyboard = Markup.inlineKeyboard([
+    [
+      Markup.button.callback('🏆 አሸናፊ አጽድቅ', `confirm_winner_${winner.number}`),
+      Markup.button.callback('🔄 ድጋሚ አውጣ', 'redraw_winner')
+    ]
+  ]);
+
+  return ctx.reply(`${formatWinnerMessage(winner)}\n\n🎯 በቀጥታ የተመረጠ (#${winner.number})`, keyboard);
+});
+
 bot.action('redraw_winner', async (ctx) => {
   if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
 
@@ -688,6 +798,37 @@ bot.action('redraw_winner', async (ctx) => {
   }
 });
 
+async function sendWinnerNotificationMenu(ctx, notifyId, target) {
+  const entry = pendingWinnerNotifications[notifyId];
+  if (!entry) return;
+
+  const isWinnerTarget = target === 'winner';
+  const msgText = isWinnerTarget ? entry.winnerText : entry.bookedText;
+  const targetLabel = isWinnerTarget
+    ? `ለአሸናፊው (#${entry.winner.number} - ${entry.winner.buyer})`
+    : `ለቆረጡት ሁሉ (${entry.bookedUserIds.length} ተሳታፊዎች)`;
+
+  const sendAction = isWinnerTarget ? `wn_do_winner_${notifyId}` : `wn_do_booked_${notifyId}`;
+  const editAction = isWinnerTarget ? `wn_edit_winner_${notifyId}` : `wn_edit_booked_${notifyId}`;
+
+  const keyboard = Markup.inlineKeyboard([
+    [
+      Markup.button.callback('✅ አሁኑኑ ላክ', sendAction),
+      Markup.button.callback('✏️ Edit አድርግ', editAction)
+    ],
+    [Markup.button.callback('🔙 ወደ ምርጫ ተመለስ', `wn_back_${notifyId}`)]
+  ]);
+
+  await ctx.reply(
+    `📨 የሚላከው መልዕክት (${targetLabel}):\n\n` +
+    `━━━━━━━━━━━━━━\n` +
+    `${msgText}\n` +
+    `━━━━━━━━━━━━━━\n\n` +
+    `ልልክልህ ወይስ Edit ማድረግ ትፈልጋለህ?`,
+    keyboard
+  );
+}
+
 bot.action(/^confirm_winner_(\d+)$/, async (ctx) => {
   if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
   const num = Number(ctx.match[1]);
@@ -697,6 +838,13 @@ bot.action(/^confirm_winner_(\d+)$/, async (ctx) => {
     await ctx.answerCbQuery('ቲኬቱ booked አይደለም');
     return;
   }
+
+  const bookedParticipants = new Set();
+  Object.values(tickets).forEach((t) => {
+    if (t && t.status === 'booked' && t.telegramUserId && /^\d+$/.test(String(t.telegramUserId))) {
+      bookedParticipants.add(String(t.telegramUserId));
+    }
+  });
 
   lastWinner = {
     number: num,
@@ -710,17 +858,147 @@ bot.action(/^confirm_winner_(\d+)$/, async (ctx) => {
 
   await saveState();
 
-  await Promise.all([
-    ctx.answerCbQuery('አሸናፊ ተረጋግጧል!'),
-    ctx.editMessageText(`${formatWinnerMessage(lastWinner)}\n\n🏆 ✅ አሸናፊው በይፋ ጸድቋል!`)
+  const notifyId = `wn_${Date.now()}_${num}`;
+  pendingWinnerNotifications[notifyId] = {
+    winner: { ...lastWinner },
+    bookedUserIds: [...bookedParticipants],
+    winnerText: buildDefaultWinnerDirectMessage(lastWinner),
+    bookedText: buildDefaultWinnerBroadcastMessage(lastWinner)
+  };
+
+  const askKeyboard = Markup.inlineKeyboard([
+    [Markup.button.callback('👤 ለአሸናፊው ላክ (ጠይቀኝ / Edit)', `wn_ask_winner_${notifyId}`)],
+    [Markup.button.callback(`📢 ለቆረጡት ሁሉ ላክ (${bookedParticipants.size})`, `wn_ask_booked_${notifyId}`)],
+    [Markup.button.callback('🚫 አትላክ', `wn_skip_${notifyId}`)]
   ]);
 
-  if (lastWinner.telegramUserId) {
-    bot.telegram.sendMessage(
-      lastWinner.telegramUserId,
-      `🏆 እንኳን ደስ አለዎት! በ "${lastWinner.prizeName}" እጣ የመረጡት የእጣ ቁጥር #${lastWinner.number} አሸናፊ ሆኗል!`
-    ).catch(() => {});
+  await Promise.all([
+    ctx.answerCbQuery('አሸናፊ ተረጋግጧል!'),
+    ctx.editMessageText(`${formatWinnerMessage(lastWinner)}\n\n🏆 ✅ አሸናፊው በይፋ ጸድቋል!`),
+    ctx.reply(
+      `❓ አሸናፊው ጸድቋል — መልዕክት ለማን ይላክ?\n` +
+      `• አሸናፊ: ${lastWinner.buyer} (#${lastWinner.number})\n` +
+      `• የቆረጡ ተሳታፊዎች (Telegram ID ያላቸው): ${bookedParticipants.size}`,
+      askKeyboard
+    )
+  ]);
+});
+
+bot.action(/^wn_ask_winner_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const notifyId = ctx.match[1];
+  if (!pendingWinnerNotifications[notifyId]) {
+    return ctx.answerCbQuery('ጊዜው አልፎበታል').catch(() => {});
   }
+  await ctx.answerCbQuery().catch(() => {});
+  await sendWinnerNotificationMenu(ctx, notifyId, 'winner');
+});
+
+bot.action(/^wn_ask_booked_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const notifyId = ctx.match[1];
+  if (!pendingWinnerNotifications[notifyId]) {
+    return ctx.answerCbQuery('ጊዜው አልፎበታል').catch(() => {});
+  }
+  await ctx.answerCbQuery().catch(() => {});
+  await sendWinnerNotificationMenu(ctx, notifyId, 'booked');
+});
+
+bot.action(/^wn_back_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const notifyId = ctx.match[1];
+  const entry = pendingWinnerNotifications[notifyId];
+  if (!entry) {
+    return ctx.answerCbQuery('ጊዜው አልፎበታል').catch(() => {});
+  }
+
+  const askKeyboard = Markup.inlineKeyboard([
+    [Markup.button.callback('👤 ለአሸናፊው ላክ (ጠይቀኝ / Edit)', `wn_ask_winner_${notifyId}`)],
+    [Markup.button.callback(`📢 ለቆረጡት ሁሉ ላክ (${entry.bookedUserIds.length})`, `wn_ask_booked_${notifyId}`)],
+    [Markup.button.callback('🚫 አትላክ', `wn_skip_${notifyId}`)]
+  ]);
+
+  await ctx.answerCbQuery().catch(() => {});
+  await ctx.editMessageText(
+    `❓ መልዕክት ለማን ይላክ?\n` +
+    `• አሸናፊ: ${entry.winner.buyer} (#${entry.winner.number})\n` +
+    `• የቆረጡ ተሳታፊዎች (Telegram ID ያላቸው): ${entry.bookedUserIds.length}`,
+    askKeyboard
+  ).catch(() => {});
+});
+
+bot.action(/^wn_edit_(winner|booked)_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const target = ctx.match[1];
+  const notifyId = ctx.match[2];
+  const entry = pendingWinnerNotifications[notifyId];
+  if (!entry) {
+    return ctx.answerCbQuery('ጊዜው አልፎበታል').catch(() => {});
+  }
+
+  const userKey = String(ctx.from.id);
+  adminEditStates[userKey] = {
+    notifyId,
+    target
+  };
+
+  const currentMsg = target === 'winner' ? entry.winnerText : entry.bookedText;
+  await ctx.answerCbQuery('አዲሱን መልዕክት ይጻፉ').catch(() => {});
+  await ctx.reply(
+    `✏️ የሚላከውን አዲስ መልዕክት ይጻፉ:\n\n` +
+    `የአሁኑ መልዕክት:\n${currentMsg}\n\n` +
+    `(ለማቋረጥ /cancel ይላኩ)`
+  );
+});
+
+bot.action(/^wn_do_winner_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const notifyId = ctx.match[1];
+  const entry = pendingWinnerNotifications[notifyId];
+  if (!entry) {
+    await ctx.answerCbQuery('ጊዜው አልፎበታል').catch(() => {});
+    return;
+  }
+
+  const w = entry.winner;
+  if (!w.telegramUserId || !/^\d+$/.test(String(w.telegramUserId))) {
+    await ctx.answerCbQuery('Telegram ID የለም').catch(() => {});
+    await ctx.editMessageText(`⚠️ የአሸናፊው (#${w.number} - ${w.buyer}) Telegram ID ስለሌለ መልዕክት መላክ አልተቻለም።`).catch(() => {});
+    return;
+  }
+
+  await ctx.answerCbQuery('እየተላከ ነው...').catch(() => {});
+  try {
+    await bot.telegram.sendMessage(w.telegramUserId, entry.winnerText);
+    await ctx.editMessageText(`✅ መልዕክቱ ለአሸናፊው (#${w.number} - ${w.buyer}) በተሳካ ሁኔታ ተልኳል።`).catch(() => {});
+  } catch (err) {
+    await ctx.editMessageText(`❌ ለአሸናፊው መልዕክት መላክ አልተቻለም: ${err.message}`).catch(() => {});
+  }
+});
+
+bot.action(/^wn_do_booked_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const notifyId = ctx.match[1];
+  const entry = pendingWinnerNotifications[notifyId];
+  if (!entry) {
+    await ctx.answerCbQuery('ጊዜው አልፎበታል').catch(() => {});
+    return;
+  }
+
+  await ctx.answerCbQuery('እየተላከ ነው...').catch(() => {});
+  const sent = await broadcastMessage(entry.bookedUserIds, entry.bookedText);
+  await ctx.editMessageText(`📢 ለቆረጡት ተሳታፊዎች ማሳወቂያ ተልኳል (ደርሷል: ${sent} / ${entry.bookedUserIds.length})።`).catch(() => {});
+});
+
+bot.action(/^wn_skip_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCbQuery('Admin only');
+  const notifyId = ctx.match[1];
+  delete pendingWinnerNotifications[notifyId];
+  if (ctx.from && ctx.from.id && adminEditStates[String(ctx.from.id)]) {
+    delete adminEditStates[String(ctx.from.id)];
+  }
+  await ctx.answerCbQuery('ተሰርዟል').catch(() => {});
+  await ctx.editMessageText('🚫 ተጨማሪ ማሳወቂያ ሳይላክ ታልፏል።').catch(() => {});
 });
 
 function promptNameStep(ctx, draft) {
@@ -813,8 +1091,16 @@ bot.command('done', async (ctx) => {
 bot.command('cancel', (ctx) => {
   if (!isAdmin(ctx)) return;
   const userKey = String(ctx.from.id);
+  let cancelled = false;
   if (adminPostDrafts[userKey]) {
     delete adminPostDrafts[userKey];
+    cancelled = true;
+  }
+  if (adminEditStates[userKey]) {
+    delete adminEditStates[userKey];
+    cancelled = true;
+  }
+  if (cancelled) {
     return ctx.reply('🚫 ሂደቱ ተቋርጧል።');
   }
 });
@@ -923,11 +1209,29 @@ bot.command('unbook', async (ctx) => {
 });
 
 bot.on('text', async (ctx) => {
+  if (ctx.from && ctx.from.id) registerUserId(ctx.from.id);
   if (!isAdmin(ctx)) return;
   const text = (ctx.message.text || '').trim();
   if (text.startsWith('/')) return;
 
   const userKey = String(ctx.from.id);
+
+  if (adminEditStates[userKey]) {
+    const editState = adminEditStates[userKey];
+    delete adminEditStates[userKey];
+    const entry = pendingWinnerNotifications[editState.notifyId];
+    if (!entry) {
+      return ctx.reply('⚠️ ይህ ማሳወቂያ ጊዜው አልፎበታል።');
+    }
+    if (editState.target === 'winner') {
+      entry.winnerText = text;
+    } else {
+      entry.bookedText = text;
+    }
+    await sendWinnerNotificationMenu(ctx, editState.notifyId, editState.target);
+    return;
+  }
+
   const draft = adminPostDrafts[userKey];
   if (!draft || draft.step === 'collecting_photos') return;
 
@@ -1033,12 +1337,23 @@ bot.on('text', async (ctx) => {
 
     delete adminPostDrafts[userKey];
 
+    const newPostNotice =
+      `🆕 አዲስ የዕጣ ቲኬት Post ተደርጓል!\n\n` +
+      `🛋️ እቃ: ${raffleConfig.prizeName}\n` +
+      `🎟️ የቲኬት ብዛት: ${raffleConfig.totalTickets}\n` +
+      `💰 የአንድ ቲኬት ዋጋ: ${raffleConfig.ticketPrice.toLocaleString()} ብር\n\n` +
+      `አሁኑኑ ቦቱን በመክፈት የእርስዎን የእድል ቁጥር ይምረጡ!`;
+
+    const allUsers = getAllKnownUserIds().filter((id) => id !== String(ctx.from.id));
+    broadcastMessage(allUsers, newPostNotice).catch(() => {});
+
     return ctx.reply(
       `✅ እቃው በተሳካ ሁኔታ Post ተደርጓል!\n\n` +
       `🛋️ እቃ: ${raffleConfig.prizeName}\n` +
       `🖼️ የፎቶ ብዛት: ${finalImages.length}\n` +
       `🎟️ የቲኬት ብዛት: ${raffleConfig.totalTickets}\n` +
-      `💰 የአንድ ቲኬት ዋጋ: ${raffleConfig.ticketPrice} ብር`
+      `💰 የአንድ ቲኬት ዋጋ: ${raffleConfig.ticketPrice} ብር\n` +
+      `📢 ለ ${allUsers.length} ተጠቃሚዎች ማሳወቂያ ተልኳል።`
     );
   }
 });
