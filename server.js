@@ -1430,9 +1430,13 @@ app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
 
-bot.launch()
-  .then(async () => {
+(async () => {
+  try {
+    await bot.telegram.deleteWebhook({ drop_pending_updates: false });
+    await bot.launch();
     await setupBotCommands();
     console.log('Telegram Bot is running...');
-  })
-  .catch((err) => console.error('Bot launch error:', err.message));
+  } catch (err) {
+    console.error('Bot launch error:', err.message);
+  }
+})();
