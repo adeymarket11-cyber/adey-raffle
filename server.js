@@ -319,10 +319,16 @@ async function setupBotCommands() {
 
   try {
     await bot.telegram.setMyCommands(userCommands, { scope: { type: 'default' } });
-    if (ADMIN_CHAT_ID && /^\d+$/.test(ADMIN_CHAT_ID)) {
+    console.log('Default user commands updated.');
+
+    const cleanAdminId = String(ADMIN_CHAT_ID || '').trim();
+    if (/^-?\d+$/.test(cleanAdminId)) {
       await bot.telegram.setMyCommands(adminCommands, {
-        scope: { type: 'chat', chat_id: Number(ADMIN_CHAT_ID) }
+        scope: { type: 'chat', chat_id: Number(cleanAdminId) }
       });
+      console.log('Admin commands updated for chat:', cleanAdminId);
+    } else {
+      console.warn('ADMIN_CHAT_ID is missing or not numeric:', cleanAdminId);
     }
   } catch (err) {
     console.error('Failed to set scoped bot commands:', err.message);
