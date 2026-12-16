@@ -723,6 +723,20 @@ bot.command('booked', async (ctx) => {
   return ctx.reply(text.slice(0, 4000));
 });
 
+bot.command('users', async (ctx) => {
+  if (!isAdmin(ctx)) return;
+  const allIds = getAllKnownUserIds();
+  const nonAdminIds = ADMIN_CHAT_ID
+    ? allIds.filter((id) => String(id) !== String(ADMIN_CHAT_ID))
+    : allIds;
+
+  return ctx.reply(
+    `👥 የቦቱ ተጠቃሚዎች ብዛት\n\n` +
+    `• አጠቃላይ የተመዘገቡ IDዎች: ${allIds.length}\n` +
+    `• ተጠቃሚዎች (Admin ሳይጨምር): ${nonAdminIds.length}`
+  );
+});
+
 bot.command('backup', async (ctx) => {
   if (!isAdmin(ctx)) return;
   const bookedList = getBookedTickets();
