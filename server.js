@@ -723,6 +723,23 @@ bot.command('booked', async (ctx) => {
   return ctx.reply(text.slice(0, 4000));
 });
 
+bot.command('backup', async (ctx) => {
+  if (!isAdmin(ctx)) return;
+  const bookedList = getBookedTickets();
+  const usersCount = getAllKnownUserIds().length;
+  const summary =
+    `💾 የአሁኑ የእጣ መረጃ ማጠቃለያ\n` +
+    `• እቃ: ${raffleConfig.prizeName}\n` +
+    `• የጸደቁ ቲኬቶች (Booked): ${bookedList.length}\n` +
+    `• የተመዘገቡ ተጠቃሚዎች: ${usersCount}`;
+
+  const bookedLines = bookedList.map(
+    (t) => `#${t.number} | ${t.buyer || 'N/A'} | ${t.phone || 'N/A'} | tg:${t.telegramUserId || 'N/A'}`
+  );
+  const detailText = bookedLines.length ? `\n\n🎟️ የቆረጡ ዝርዝር:\n${bookedLines.join('\n')}` : '\n\n🎟️ የቆረጡ ቲኬቶች የሉም።';
+  return ctx.reply(`${summary}${detailText}`.slice(0, 4000));
+});
+
 bot.command('draw', async (ctx) => {
   if (!isAdmin(ctx)) return;
   const winner = pickRandomWinner();
