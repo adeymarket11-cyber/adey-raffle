@@ -298,6 +298,37 @@ function buildDefaultWinnerBroadcastMessage(w) {
   );
 }
 
+async function setupBotCommands() {
+  const userCommands = [
+    { command: 'start', description: 'ቋንቋ መምረጥ እና መጀመር' }
+  ];
+
+  const adminCommands = [
+    { command: 'start', description: 'ቋንቋ መምረጥ እና መጀመር' },
+    { command: 'stats', description: 'የእጣ አጠቃላይ ሁኔታ ማየት' },
+    { command: 'booked', description: 'የጸደቁ ቲኬቶች ዝርዝር' },
+    { command: 'users', description: 'ቦቱን የጀመሩ ተጠቃሚዎች ብዛት' },
+    { command: 'backup', description: 'የአሁኑ መረጃ ማጠቃለያ' },
+    { command: 'draw', description: 'በእጣ አሸናፊ ማውጣት' },
+    { command: 'setwinner', description: 'ቁጥር መርጠው አሸናፊ ማውጣት' },
+    { command: 'editpost', description: 'የተለጠፈውን እቃ ማስተካከል' },
+    { command: 'deletepost', description: 'የተለጠፈውን እቃ መሰረዝ' },
+    { command: 'unbook', description: 'የተያዘ ቁጥር መመለስ' },
+    { command: 'cancel', description: 'አሁን የተጀመረውን ሂደት ማቋረጥ' }
+  ];
+
+  try {
+    await bot.telegram.setMyCommands(userCommands, { scope: { type: 'default' } });
+    if (ADMIN_CHAT_ID && /^\d+$/.test(ADMIN_CHAT_ID)) {
+      await bot.telegram.setMyCommands(adminCommands, {
+        scope: { type: 'chat', chat_id: Number(ADMIN_CHAT_ID) }
+      });
+    }
+  } catch (err) {
+    console.error('Failed to set scoped bot commands:', err.message);
+  }
+}
+
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
@@ -1394,5 +1425,8 @@ app.listen(PORT, () => {
 });
 
 bot.launch()
-  .then(() => console.log('Telegram Bot is running...'))
+  .then(async () => {
+    await setupBotCommands();
+    console.log('Telegram Bot is running...');
+  })
   .catch((err) => console.error('Bot launch error:', err.message));
