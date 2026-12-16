@@ -1276,6 +1276,25 @@ bot.command('unbook', async (ctx) => {
   return ctx.reply(replyText);
 });
 
+bot.hears(/^\/$/, async (ctx) => {
+  if (!isAdmin(ctx)) return;
+
+  return ctx.reply(
+    `🔐 *የአስተዳዳሪ (Admin) ትእዛዞች:*\n\n` +
+    `• /stats — የእጣ አጠቃላይ ሁኔታ\n` +
+    `• /booked — የጸደቁ ቲኬቶች ዝርዝር\n` +
+    `• /users — የተጠቃሚዎች ብዛት\n` +
+    `• /backup — የመረጃ ማጠቃለያ\n` +
+    `• /draw — በእጣ አሸናፊ ማውጣት\n` +
+    `• /setwinner — ቁጥር መርጠው አሸናፊ ማውጣት\n` +
+    `• /editpost — የተለጠፈውን እቃ ማስተካከል\n` +
+    `• /deletepost — የተለጠፈውን እቃ መሰረዝ\n` +
+    `• /unbook — የተያዘ ቁጥር መመለስ\n` +
+    `• /cancel — ሂደት ማቋረጥ`,
+    { parse_mode: 'Markdown' }
+  );
+});
+
 bot.on('text', async (ctx) => {
   if (ctx.from && ctx.from.id) registerUserId(ctx.from.id);
   if (!isAdmin(ctx)) return;
